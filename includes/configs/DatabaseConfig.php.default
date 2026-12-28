@@ -1,52 +1,65 @@
 <?php
 
 /**
- * Copyright (C) 2010-2011 Shadez <https://github.com/Shadez>
+ * Database configuration for AzerothCore.
  *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
+ * Copy this file to DatabaseConfig.php (same folder) and edit the values.
+ * The defaults below are the stock AzerothCore database names. If your
+ * server uses different names, use yours.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- **/
- 
-Class DatabaseConfig {
+ * USBWebServer note: its MySQL usually runs on port 3307 (not 3306) and
+ * the Armory configuration.php in the same install already has the host,
+ * port, user and password that work on your machine - copy those values.
+ */
 
-    public static $MySQLExtension = 'mysqli'; // 'mysql' or 'mysqli'
+class DatabaseConfig
+{
+    // Only mysqli is supported. The old "mysql" extension was removed
+    // from PHP 7, so it can no longer be used.
+    public static $MySQLExtension = 'mysqli';
 
     /**
-     * World database configuration.
-     * @access public
-     **/
+     * World database (items, creatures, quests, loot, ...).
+     * The wowhead_* tables also live in this database.
+     */
     public static $world = array(
-        'host'      => 'localhost',
-        'user'      => 'root',
-        'password'  => '',
-        'db_name'   => 'mangos',
-        'charset'   => 'UTF8',
+        'host'      => '127.0.0.1',
+        'port'      => 3306,
+        'user'      => 'acore',
+        'password'  => 'acore',
+        'db_name'   => 'acore_world',
+        'charset'   => 'utf8mb4',
         'db_prefix' => 'wowhead',
-        'type'      =>  SERVER_MANGOS
+        'type'      => 'azerothcore',
     );
-    
+
     /**
-     * Realms & accounts database configuration.
-     * @access public
-     **/
+     * Auth database (accounts and realms).
+     * AzerothCore calls this acore_auth; old MaNGOS called it realmd.
+     */
     public static $realm = array(
-        'host'      => 'localhost',
-        'user'      => 'root',
-        'password'  => '',
-        'db_name'   => 'realmd',
-        'charset'   => 'UTF8',
-        'db_prefix' => ''
+        'host'      => '127.0.0.1',
+        'port'      => 3306,
+        'user'      => 'acore',
+        'password'  => 'acore',
+        'db_name'   => 'acore_auth',
+        'charset'   => 'utf8mb4',
+        'db_prefix' => '',
+        'type'      => 'azerothcore',
+    );
+
+    /**
+     * Characters database. Not used by the current pages yet, kept here
+     * so the configuration is complete for AzerothCore.
+     */
+    public static $characters = array(
+        'host'      => '127.0.0.1',
+        'port'      => 3306,
+        'user'      => 'acore',
+        'password'  => 'acore',
+        'db_name'   => 'acore_characters',
+        'charset'   => 'utf8mb4',
+        'db_prefix' => '',
+        'type'      => 'azerothcore',
     );
 }
-?>

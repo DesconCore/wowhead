@@ -1,57 +1,42 @@
 <?php
 
 /**
- * Copyright (C) 2010-2011 Shadez <https://github.com/Shadez>
+ * Site configuration.
  *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- **/
+ * Copy this file to WoWConfig.php (same folder) and edit the values.
+ */
 
-Class WoWConfig {
-    public static $SiteTitle         = 'Wowhead';   // Site title
-    public static $UseCache          = false;       // NYI
-    public static $CacheLifeTime     = 86400;       // NYI
-    public static $EnableMaintenance = false;       // NYI
-    public static $UseLog            = true;        // Strongly recommended
-    public static $LogLevel          = 2;           // 1 - errors only, 2 - debug, 3 - debug SQL
-    public static $ConfigVersion     = '0000000000';
+class WoWConfig
+{
+    public static $SiteTitle         = 'Wowhead';
+    public static $UseCache          = false;   // Not implemented yet.
+    public static $CacheLifeTime     = 86400;   // Not implemented yet.
+    public static $EnableMaintenance = false;   // Not implemented yet.
+    public static $UseLog            = true;
+    public static $LogLevel          = 1;       // 1 = errors, 2 = debug, 3 = debug + SQL.
+    public static $ConfigVersion     = 'azerothcore-step1';
     public static $CheckVersionType  = 'show';
-    public static $DefaultLocale     = 'ru';        // "en" or "ru"
-    public static $DefaultLocaleID   = 8;           // 0 - LOCALE_EN, 8 - LOCALE_RU
-    
-    /**
-     * $WoW_Path is the variable that creates correct links if site installed in non-root directory.
-     * It must be setted without ending slash!
-     * 
-     * Example: your CMS is installed in /wowhead/ directory and can be requested via http://example.org/wowhead/ URL.
-     * All you need is change value of this variable to '/wowhead'.
-     * If your CMS installed in root directory and can be requested via http://example.org/ URL, then leave this variable empty.
-     **/
-    public static $WoW_Path          = '/wowhead';
-    
-    /**
-     * $Static_Url is one of the most importand parts in this CMS.
-     * Due to this, CMS can normally handle Wowhead's javascript files.
-     * 
-     * If downloaded archive was placed into /wowhead_static directory (http://example.org/wowhead_static/),
-     * change value of this variable to '/wowhead_static'.
-     * If datas are on different server, write full URL here:
-     * 'http://example2.org/wowhead/wowhead_datas/wowhead_static'.
-     * 
-     * The path must be setted without ending slash!
-     **/
-    public static $Static_Url        = '/wowhead_static';
-}
 
-?>
+    // Available locales are "en" and "ru" for now.
+    // A pt-BR locale is a later step.
+    public static $DefaultLocale     = 'en';
+    public static $DefaultLocaleID   = 0;       // 0 = English, 8 = Russian.
+
+    /**
+     * Path of the site below the web root, without a trailing slash.
+     *
+     * Example: the folder is root/wowhead and the site opens at
+     * http://localhost/wowhead/ - keep '/wowhead'.
+     * If the site is in the web root itself, use '' (empty).
+     */
+    public static $WoW_Path          = '/wowhead';
+
+    /**
+     * URL of the "static" folder (CSS, JavaScript, images),
+     * without a trailing slash.
+     *
+     * With the folder layout above this is '/wowhead/static'.
+     * A full URL on another host also works.
+     */
+    public static $Static_Url        = '/wowhead/static';
+}
