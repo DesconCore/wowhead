@@ -365,3 +365,25 @@ folder keeping your config files, Ctrl+F5 and open Archimonde.
 The page should read "This NPC can be found in Hyjal Summit" with
 the Hyjal map and pin, and the infobox should read
 "Screenshots (1)" with his picture.
+
+## 16. More creature screenshots
+
+More iconic creatures now have a bundled screenshot like the
+official site, served by `screenshot.php?npc=<entry>` so the
+GitHub ZIP alone is enough (section 14): Onyxia (10184),
+Ragnaros (11502), Kel'Thuzad (15990), Illidan Stormrage (22917),
+Yogg-Saron (33288), Anub'arak (34564), The Lich King (36597),
+Professor Putricide (36678), Sindragosa (36853), Lady
+Deathwhisper (36855), Deathbringer Saurfang (37813),
+Blood-Queen Lana'thel (37955) and Halion (39863) - on top of
+Baltharus the Warborn (39751) and Archimonde (17968) from
+sections 13-15. Difficulty variants share the base entry's
+picture, and a real file in `static/uploads/screenshots/npc/`
+named after the entry still wins over the bundled copy, so any
+of these can be replaced by dropping in your own `<entry>.jpg`.
+
+Test after updating: download the GitHub ZIP over the `wowhead`
+folder keeping your config files, Ctrl+F5 and open The Lich King
+or Sindragosa - the infobox should read "Screenshots (1)" with
+the picture, clicking it opens the viewer, and the Related tab
+"Screenshots" shows the same image.
