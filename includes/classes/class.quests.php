@@ -38,6 +38,9 @@ Class WoW_Quests extends WoW_Abstract {
                 break;
             case 'quest':
                 self::$m_id = (int) $category;
+                if(self::IsPower()) {
+                    self::GetPower(); // Hover tooltip, exits
+                }
                 self::LoadQuest();
                 self::HandleQuest();
                 break;
@@ -533,6 +536,47 @@ Class WoW_Quests extends WoW_Abstract {
         unset($quest, $items, $items_info);
     }
     
+    // Hover tooltip endpoint (power.js asks quest=<id>&power).
+    // Only items and achievements had one, so quest links stayed
+    // on "Loading..." forever.
+    private static function GetPower() {
+        self::SetPowerLocale();
+        self::LoadQuest();
+        header('Content-type: text/javascript');
+        if(!self::$m_quest) {
+            echo '$WowheadPower.registerQuest(' . self::GetID() . ', 0, {name_enus: "", tooltip_enus: ""});';
+            exit;
+        }
+        $quest = self::$m_quest;
+        $name = $quest['Title'];
+        if(WoW_Locale::GetLocaleID() != LOCALE_EN && isset($quest['Title_loc']) && $quest['Title_loc'] != null) {
+            $name = $quest['Title_loc'];
+        }
+        foreach(array('Title', 'Objectives', 'Details') as $field) {
+            if(WoW_Locale::GetLocaleID() != LOCALE_EN && isset($quest[$field . '_loc']) && $quest[$field . '_loc'] != null) {
+                $quest[$field] = $quest[$field . '_loc'];
+            }
+            $quest[$field] = htmlspecialchars((string) $quest[$field], ENT_QUOTES, 'UTF-8');
+            WoW_Utils::GameStringToHTML($quest[$field]);
+        }
+        $tooltip = '<table><tr><td><b class="q">' . $quest['Title'] . '</b>';
+        if($quest['QuestLevel'] > 0) {
+            $tooltip .= '<br />Level ' . (int) $quest['QuestLevel'];
+            if($quest['MinLevel'] > 0 && $quest['MinLevel'] != $quest['QuestLevel']) {
+                $tooltip .= ' (Requires level ' . (int) $quest['MinLevel'] . ')';
+            }
+        }
+        $text = $quest['Objectives'] !== '' ? $quest['Objectives'] : $quest['Details'];
+        if($text !== '') {
+            $tooltip .= '<br /><br />' . $text;
+        }
+        $tooltip .= '</td></tr></table>';
+        echo '$WowheadPower.registerQuest(' . (int) $quest['entry'] . ', 0, {name_enus: '
+            . json_encode((string) $name, JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
+        exit;
+    }
+
     public static function GetQuests() {
         return self::$m_quests;
     }

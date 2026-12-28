@@ -41,6 +41,9 @@ Class WoW_NPCs extends WoW_Abstract {
                 break;
             case 'npc':
                 self::$m_id = (int) $category;
+                if(self::IsPower()) {
+                    self::GetPower(); // Hover tooltip, exits
+                }
                 self::LoadNPC();
                 self::HandleNPC();
                 break;
@@ -225,6 +228,46 @@ Class WoW_NPCs extends WoW_Abstract {
         self::$m_npc['npcs'] = self::GetNpcSameModel($model_id, self::$m_npc['entry']);
     }
     
+    // Hover tooltip endpoint (power.js asks npc=<id>&power).
+    private static function GetPower() {
+        self::SetPowerLocale();
+        self::LoadNPC();
+        header('Content-type: text/javascript');
+        if(!self::$m_npc) {
+            echo '$WowheadPower.registerNpc(' . self::GetID() . ', 0, {name_enus: "", tooltip_enus: ""});';
+            exit;
+        }
+        $npc = self::$m_npc;
+        if(WoW_Locale::GetLocaleID() != LOCALE_EN) {
+            if(isset($npc['name_loc']) && $npc['name_loc'] != null) {
+                $npc['name'] = $npc['name_loc'];
+            }
+            if(isset($npc['subname_loc']) && $npc['subname_loc'] != null) {
+                $npc['subname'] = $npc['subname_loc'];
+            }
+        }
+        if($npc['minlevel'] == $npc['maxlevel']) {
+            $level = $npc['minlevel'] == (MAX_PLAYER_LEVEL + 3) ? '??' : $npc['minlevel'];
+        }
+        else {
+            $level = $npc['minlevel'] . ' - ' . $npc['maxlevel'];
+        }
+        $tooltip = '<table><tr><td><b class="q">'
+            . htmlspecialchars((string) $npc['name'], ENT_QUOTES, 'UTF-8') . '</b>';
+        if(!empty($npc['subname'])) {
+            $tooltip .= '<br />&lt;' . htmlspecialchars((string) $npc['subname'], ENT_QUOTES, 'UTF-8') . '&gt;';
+        }
+        $tooltip .= '<br />Level ' . $level;
+        if($npc['minhealth'] > 0) {
+            $tooltip .= '<br />Health: ' . number_format($npc['minhealth']);
+        }
+        $tooltip .= '</td></tr></table>';
+        echo '$WowheadPower.registerNpc(' . (int) $npc['entry'] . ', 0, {name_enus: '
+            . json_encode((string) $npc['name'], JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
+        exit;
+    }
+
     public static function GetNPCs() {
         return self::$m_npcs;
     }

@@ -156,17 +156,11 @@ if (typeof $WowheadPower == "undefined") {
                     al = 3;
                     if (ax.href.indexOf("http://") == 0 || ax.href.indexOf("https://") == 0) {
                         ao = 1;
-                        ak = ax.href.match(/^http?:\/\/(.+?)?\.?(?:)\/\??(item|quest|spell|achievement|statistic|npc|object)=([0-9]+)/);
-                        if (ak == null) {
-                            ak = ax.href.match(/^https?:\/\/(.+?)?\.?(?:)\/\??(profile)=([^&#]+)/)
-                        }
+                        ak = ax.href.match(/^http?:\/\/(.+?)?\.?(?:)\/\??(item|quest|spell|achievement|npc|object)=([0-9]+)/);
                         C = 0
                     } else {
                         ar = true;
-                        ak = ax.href.match(/()\/\??(item|quest|spell|achievement|statistic|npc|object)=([0-9]+)/);
-                        if (ak == null) {
-                            ak = ax.href.match(/()\/\??(profile)=([^&#]+)/)
-                        }
+                        ak = ax.href.match(/()\/\??(item|quest|spell|achievement|npc|object)=([0-9]+)/);
                         C = 1
                     }
                 }
@@ -174,10 +168,7 @@ if (typeof $WowheadPower == "undefined") {
                     ao = 0;
                     an = 1;
                     al = 2;
-                    ak = ax.rel.match(/(item|quest|spell|achievement|statistic|npc|object).?([0-9]+)/);
-                    if (ak == null) {
-                        ak = ax.rel.match(/(profile).?([^&#]+)/)
-                    }
+                    ak = ax.rel.match(/(item|quest|spell|achievement|npc|object).?([0-9]+)/);
                     C = 1
                 }
                 ax.href.replace(/([a-zA-Z]+)=?([a-zA-Z0-9:-]*)/g, aj);
@@ -339,25 +330,13 @@ if (typeof $WowheadPower == "undefined") {
                         }
                     }
                 }
-                var ar = $WH.g_getDomainFromLocale(au);
-                if (au == "ptr") {
-                    ar = "ptr"
-                } else {
-                    if (au == "beta") {
-                        ar = "cata"
-                    }
-                }
-                var ak = "";
-                if (typeof g_dev == "undefined" || !g_dev) {
-                    ak += document.location.protocol + "//" + ar + "." + document.domain
-                } else {
-                    if (window.location.hostname.indexOf("dev.wowhead.com") != -1) {
-                        if (ar != "www" && window.location.hostname.indexOf(ar) != 0) {
-                            ak += document.location.protocol + "//" + ar + "." + window.location.hostname
-                        }
-                    }
-                }
-                $WH.g_ajaxIshRequest(ak + wowheadUrl + "/" + u[at][1] + "=" + an + "&power" + am + "&pl=" + wowheadLocale);
+                // Self-hosted install: ask this same site for the
+                // tooltip (wowheadUrl is its path, e.g.
+                // /wowhead/index.php?). The original widget asked
+                // www.<domain>, which never answers on localhost or
+                // IP installs, so every hover stayed on "Loading...".
+                var ak = (typeof wowheadUrl != "undefined" ? wowheadUrl : "");
+                $WH.g_ajaxIshRequest(ak + "/" + u[at][1] + "=" + an + "&power" + am + "&pl=" + wowheadLocale);
                 if (ag[at] && !ag[at][au]) {
                     $WH.g_ajaxIshRequest(ak + ag[at].url)
                 }

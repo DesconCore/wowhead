@@ -188,3 +188,21 @@ and no internet is needed.
 Test after updating: hard-refresh with Ctrl+F5, then open an NPC that
 has a location (for example a Plainstrider in Mulgore). The zone map
 should show behind the pin instead of a black box.
+
+## 10. Hover tooltips
+
+Hovering an item, quest, NPC, spell, object or achievement link shows
+a tooltip. The tooltip script (`static/widgets/power.js`) used to ask
+`www.<your-domain>` for the data, which never answers on a localhost
+or IP install, and only items and achievements had a tooltip answer
+on the server at all - so quest links (for example on a faction page)
+stayed on "Loading..." forever. The script now asks this same site,
+and quests, NPCs, spells and objects answer with a tooltip built from
+your world database, like items and achievements already did.
+Profile and statistic links have no tooltip data here, so they are
+plain links now instead of loading forever.
+
+Test after updating: hard-refresh with Ctrl+F5, then hover a quest on
+Database > Factions > a faction. The quest tooltip (name, level and
+objectives) should appear instead of "Loading...". Item, NPC, spell,
+object and achievement links should show their tooltips too.

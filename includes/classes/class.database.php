@@ -25,6 +25,9 @@ Class WoW_Database extends WoW_Abstract {
     public static function InitPage($page_type, $action) {
         WoW_Template::SetPageData('activeTab', 0);
         $id = (int) $action;
+        if(($page_type === 'spell' || $page_type === 'object') && self::IsPower()) {
+            self::GetPower($page_type, $id); // Hover tooltip, exits
+        }
         switch($page_type) {
             case 'itemsets':   self::ItemSets(); break;
             case 'itemset':    self::ItemSet($id); break;
@@ -58,6 +61,71 @@ Class WoW_Database extends WoW_Abstract {
             WoW_Template::SetPageData('db_page_title', self::$m_data['title'] . ' - ');
         }
         return true;
+    }
+
+    // Hover tooltip endpoint (power.js asks spell=<id>&power and
+    // object=<id>&power). Without it those links stayed on
+    // "Loading..." forever, like quests did.
+    private static function GetPower($page_type, $id) {
+        self::SetPowerLocale();
+        header('Content-type: text/javascript');
+        if($page_type === 'spell') {
+            $spell = DB::World()->selectRow(
+                "SELECT `a`.`id`, `a`.`SpellName_%s` AS `name`, `a`.`SpellName_en` AS `name_en`,
+                        `a`.`Rank_1` AS `rank`, `a`.`spellLevel` AS `level`, `a`.`SchoolMask`, `b`.`icon`
+                 FROM `DBPREFIX_spell` AS `a`
+                 LEFT JOIN `DBPREFIX_spell_icon` AS `b` ON `b`.`id` = `a`.`SpellIconID`
+                 WHERE `a`.`id` = %d", self::Locale(), $id);
+            if(!$spell) {
+                echo '$WowheadPower.registerSpell(' . $id . ', 0, {name_enus: "", tooltip_enus: ""});';
+                exit;
+            }
+            $name = $spell['name'] ? $spell['name'] : $spell['name_en'];
+            $schools = array(1 => 'Physical', 2 => 'Holy', 4 => 'Fire', 8 => 'Nature',
+                16 => 'Frost', 32 => 'Shadow', 64 => 'Arcane');
+            $schoolNames = array();
+            foreach($schools as $bit => $school) {
+                if($spell['SchoolMask'] & $bit) {
+                    $schoolNames[] = $school;
+                }
+            }
+            $tooltip = '<table><tr><td><b class="q">'
+                . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</b>';
+            if(!empty($spell['rank'])) {
+                $tooltip .= '<br />' . htmlspecialchars((string) $spell['rank'], ENT_QUOTES, 'UTF-8');
+            }
+            if($spell['level'] > 0) {
+                $tooltip .= '<br />Level ' . (int) $spell['level'];
+            }
+            if($schoolNames) {
+                $tooltip .= '<br />' . implode(', ', $schoolNames);
+            }
+            $tooltip .= '</td></tr></table>';
+            echo '$WowheadPower.registerSpell(' . $id . ', 0, {name_enus: '
+                . json_encode((string) $name, JSON_INVALID_UTF8_SUBSTITUTE)
+                . ', icon: ' . json_encode((string) $spell['icon'], JSON_INVALID_UTF8_SUBSTITUTE)
+                . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
+            exit;
+        }
+        $object = DB::World()->selectRow(
+            "SELECT `entry`, `name`, `type` FROM `gameobject_template` WHERE `entry` = %d", $id);
+        if(!$object) {
+            echo '$WowheadPower.registerObject(' . $id . ', 0, {name_enus: "", tooltip_enus: ""});';
+            exit;
+        }
+        $types = self::ObjectTypes();
+        $spawns = DB::World()->selectCell("SELECT COUNT(*) FROM `gameobject` WHERE `id` = %d", $id);
+        $tooltip = '<table><tr><td><b class="q">'
+            . htmlspecialchars((string) $object['name'], ENT_QUOTES, 'UTF-8') . '</b>'
+            . '<br />' . htmlspecialchars(isset($types[$object['type']]) ? $types[$object['type']] : (string) $object['type'], ENT_QUOTES, 'UTF-8');
+        if($spawns !== false) {
+            $tooltip .= '<br />Spawns in world: ' . (int) $spawns;
+        }
+        $tooltip .= '</td></tr></table>';
+        echo '$WowheadPower.registerObject(' . $id . ', 0, {name_enus: '
+            . json_encode((string) $object['name'], JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
+        exit;
     }
 
     /* ---------- helpers ---------- */
