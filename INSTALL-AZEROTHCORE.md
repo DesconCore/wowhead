@@ -167,3 +167,24 @@ which looks, in order, in:
 Test after updating: hard-refresh with Ctrl+F5, then open Database >
 Items. The bag icons in the list (and the icon on an item page) should
 show the real pictures instead of empty boxes.
+
+## 9. Zone maps
+
+The zone map images are not in this repository either (the original
+maps download is dead), so the map on NPC/quest/object pages used to
+show a black box with only the pins on it. The mapper now tries, in
+order:
+
+1. `static/images/wow/maps/<locale>/<size>/<zone>.jpg` (the original
+   layout, if the map files are ever restored there);
+2. Wowhead's public WotLK map images, then the Classic ones, which
+   use the same zone ids and sizes (`normal`, `zoom`, `original`,
+   `small`). This needs internet access in the visitor's browser;
+   the pins and coordinates come from your own database either way.
+
+If you restore the map files locally, they win over the public ones
+and no internet is needed.
+
+Test after updating: hard-refresh with Ctrl+F5, then open an NPC that
+has a location (for example a Plainstrider in Mulgore). The zone map
+should show behind the pin instead of a black box.

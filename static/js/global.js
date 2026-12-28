@@ -11416,7 +11416,37 @@ Mapper.prototype = {
                 }
             }
         }
-        this.span.style.background = "url(" + g_staticUrl + "/images/wow/maps/" + g + "/" + Mapper.sizes[this.zoom][2] + "/" + b + ".jpg)";
+        // The zone map files are not in this repository (the original
+        // maps download is dead, like icons.7z), so the local path
+        // 404s and the map box stayed black with only the pins on it.
+        // Try, in order: the local file (original layout, if the maps
+        // are ever restored there), then Wowhead's public WotLK and
+        // Classic map images, which use the same zone ids and sizes.
+        var mapSpan = this.span;
+        var mapSize = Mapper.sizes[this.zoom][2];
+        var mapCandidates = [
+            g_staticUrl + "/images/wow/maps/" + g + "/" + mapSize + "/" + b + ".jpg",
+            "https://wow.zamimg.com/images/wow/wotlk/maps/enus/" + mapSize + "/" + b + ".jpg",
+            "https://wow.zamimg.com/images/wow/classic/maps/enus/" + mapSize + "/" + b + ".jpg",
+            "https://wow.zamimg.com/images/wow/maps/enus/" + mapSize + "/" + b + ".jpg"
+        ];
+        var mapToken = (this._mapToken = (this._mapToken || 0) + 1);
+        var tryMap = function (i) {
+            if (i >= mapCandidates.length) {
+                return;
+            }
+            var img = new Image();
+            img.onload = function () {
+                if (mapToken === this._mapToken) {
+                    mapSpan.style.background = "url(" + mapCandidates[i] + ")";
+                }
+            }.bind(this);
+            img.onerror = function () {
+                tryMap(i + 1);
+            };
+            img.src = mapCandidates[i];
+        }.bind(this);
+        tryMap(0);
         if (this.overlay) {
             this.overlaySpan.style.background = "url(" + g_staticUrl + "/images/wow/maps/overlay/" + Mapper.sizes[this.zoom][2] + "/" + b + ".png)"
         }
