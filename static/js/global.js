@@ -8721,7 +8721,7 @@ Listview.templates = {
                 if (g_user.ratingban) {
                     q.href = af.href = "javascript:;"
                 } else {
-                    q.href = wowheadUrl + af.href = "/account=signin"
+                    q.href = af.href = wowheadUrl + "/account=signin"
                 }
             }
             if ($WH.isset("g_thottbot") && g_thottbot) {
