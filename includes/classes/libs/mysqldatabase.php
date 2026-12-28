@@ -13,6 +13,12 @@
  * The public methods keep the old names and the old sprintf-style
  * placeholders (%d, %s, ...) plus the DBPREFIX table prefix token, so the
  * existing page classes keep working unchanged.
+ *
+ * The wowhead_* tables live in a separate database (default name:
+ * wowhead) on the same MySQL server. When a prefix database name is
+ * given, DBPREFIX_<table> tokens are rewritten to the qualified form
+ * `wowhead`.`wowhead_<table>`, so queries that mix world tables with
+ * wowhead_* tables keep working on the world connection.
  */
 
 define('SINGLE_CELL',   0x01);
@@ -28,13 +34,14 @@ class WoW_DatabaseHandler
     private $connected = false;
     private $databaseInfo = array();
     private $db_prefix = null;
+    private $prefix_db_name = null;
     private $errmsg = null;
     private $errno = 0;
     private $server_version = null;
     private $queryCount = 0;
     private $queryTimeGeneration = 0.0;
 
-    public function __construct($host, $user, $password, $dbName, $charset = null, $prefix = null, $port = 3306)
+    public function __construct($host, $user, $password, $dbName, $charset = null, $prefix = null, $port = 3306, $prefixDbName = null)
     {
         if (!extension_loaded('mysqli')) {
             $this->errmsg = 'The mysqli PHP extension is not loaded.';
@@ -72,6 +79,10 @@ class WoW_DatabaseHandler
         @mysqli_set_charset($this->link, $charset);
 
         $this->db_prefix = $prefix;
+        if ($prefixDbName !== null && $prefixDbName !== '' && $prefixDbName !== $dbName
+            && preg_match('/^[A-Za-z0-9_]+$/', $prefixDbName)) {
+            $this->prefix_db_name = $prefixDbName;
+        }
         $this->databaseInfo = array(
             'host'     => $host,
             'port'     => $port,
@@ -188,6 +199,14 @@ class WoW_DatabaseHandler
                     WoW_Log::WriteError('%s : database prefix is not defined, query skipped (%s).', __METHOD__, $sql);
                 }
                 return false;
+            }
+            if ($this->prefix_db_name !== null
+                && preg_match('/^[A-Za-z0-9_]+$/', $this->db_prefix)) {
+                // Separate wowhead database: `DBPREFIX_spell` and
+                // DBPREFIX_spell both become `wowhead`.`wowhead_spell`.
+                $qualified = '`' . $this->prefix_db_name . '`.`' . $this->db_prefix . '_$1`';
+                $sql = preg_replace('/`DBPREFIX_([A-Za-z0-9_]+)`/', $qualified, $sql);
+                $sql = preg_replace('/\bDBPREFIX_([A-Za-z0-9_]+)\b/', $qualified, $sql);
             }
             $sql = str_replace('DBPREFIX', $this->db_prefix, $sql);
         }

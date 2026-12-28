@@ -1,10 +1,12 @@
 # Installing on AzerothCore (steps 1-2)
 
 Step 1 configured this old Wowhead clone for AzerothCore and opened the
-home page on current PHP. Step 2 imports the `wowhead_*` tables, which
-fixes the `wowhead_db_version` / `wowhead_site_titles` errors in
-`_debug/tmp.dbg`. Item, NPC and quest queries and the missing
-icons/maps are adapted in later steps.
+home page on current PHP. Step 2 imports the `wowhead_*` tables into
+their own separate database (default name: `wowhead`), which fixes the
+`wowhead_db_version` / `wowhead_site_titles` errors in
+`_debug/tmp.dbg`. Nothing is imported into the AzerothCore world
+database. Item, NPC and quest queries and the missing icons/maps are
+adapted in later steps.
 
 ## 1. Put the files in the web root
 
@@ -24,15 +26,27 @@ In `includes/configs/`:
 The defaults are the stock AzerothCore values:
 
 - World database: `acore_world`
+- Wowhead database: `wowhead` (separate, only the `wowhead_*` tables)
 - Auth database: `acore_auth`
 - Characters database: `acore_characters`
 
-Change host, port, user, password and database names to yours.
+Change host, port, user, password and database names to yours. The
+wowhead database must be on the same MySQL server as the world
+database, and the user needs access to both (root always has it):
+queries that mix world tables with `wowhead_*` tables address them as
+`` `wowhead`.`wowhead_<table>` `` on the world connection.
 
-USBWebServer note: its MySQL usually runs on port **3307**, not 3306.
-The Armory `configuration.php` in the same install already has the host,
-port, user and password that work on your machine - copy those values
-into all three blocks, and use your real world/auth database names.
+USBWebServer note: check the MySQL port of your install (3306 or
+3307). The Armory `configuration.php` in the same install already has
+the host, port, user and password that work on your machine - copy
+those values into every block, and use your real world/auth database
+names.
+
+If your `DatabaseConfig.php` was created before the separate-database
+change, it has no `$wowhead` block yet: copy that block from the new
+`DatabaseConfig.php.default` into your `DatabaseConfig.php` (keeping
+your host, port, user and password), or the site keeps looking for the
+`wowhead_*` tables inside the world database.
 
 ## 4. Edit WoWConfig.php
 
@@ -61,16 +75,17 @@ Expected in step 1:
 
 The dump was audited before this step: every `DROP`, `CREATE` and
 `INSERT` in it only touches tables whose names start with `wowhead_`.
-It does not change AzerothCore tables such as `item_template` or
-`creature_template`. Still, back up your world database first.
+It is imported into a separate database (default name: `wowhead`), so
+the AzerothCore world database is not touched at all.
 
 1. Extract `sql/wowhead_r2.7z` into the `sql` folder. You should get
    `wowhead_r2.sql` (about 5 MB) and `wowhead_r2_data.sql` (about
    248 MB, mostly spell/icon DBC data).
-2. Run `sql/import-wowhead-tables.bat`. It asks for the MySQL user,
-   port (USBWebServer default 3307) and world database name
-   (`acore_world`), and MySQL itself asks for the password. The
-   password is not saved anywhere.
+2. Run `sql/import-wowhead-tables.bat`. It asks for the MySQL user
+   (default `root`), port (default 3306; type only the number) and
+   wowhead database name (default `wowhead`), creates that database
+   if it does not exist yet, and MySQL itself asks for the password.
+   The password is not saved anywhere.
 3. The script imports, in this order:
    - `wowhead_r2.sql`
    - `wowhead_r2_data.sql`
@@ -81,12 +96,18 @@ It does not change AzerothCore tables such as `item_template` or
 4. Do not use phpMyAdmin for the 248 MB data file; it will time out.
    The `.bat` uses `mysql.exe` directly for that reason.
 
-Verify afterwards, in phpMyAdmin or MySQL:
+Verify afterwards, in phpMyAdmin or MySQL, inside the `wowhead`
+database:
 
 ```sql
+USE wowhead;
 SELECT revision FROM wowhead_db_version;   -- expect 24
 SELECT COUNT(*) FROM wowhead_site_titles;  -- expect 55
 ```
+
+If an earlier attempt already imported the tables into the world
+database, they are harmless there and can be dropped later; the site
+now reads them from the separate `wowhead` database.
 
 Then delete the old `_debug/tmp.dbg`, open
 `http://localhost/wowhead/` and press Ctrl+F5. The
