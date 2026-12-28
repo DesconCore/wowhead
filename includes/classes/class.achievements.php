@@ -275,19 +275,27 @@ Class WoW_Achievements extends WoW_Abstract {
 			$tooltip .= '</tr></table>';
         }
 		$tooltip .= '</td></tr></table>';
-		return str_replace("'", "\'", $tooltip);
+		return $tooltip;
     }
     
     private static function GetPower() {
         self::SetPowerLocale();
         self::LoadAchievement();
-        self::HandleAchievement();
         header('Content-type: text/javascript');
-        echo '$WowheadPower.registerAchievement(' . self::$m_achievement['id'] . ', 0, {' . "\n";
-        echo '	name_enus: \'' . str_replace("'", "\'", self::$m_achievement['name']) . '\',' . "\n";
-        echo '	icon: \'' . self::$m_achievement['icon'] . '\',' . "\n";
-        echo '	tooltip_enus: \'' . self::GenerateTooltip() . '\'});';
-        die;
+        if(!self::$m_achievement) {
+            // Registering an empty id produced invalid JavaScript and
+            // the hover stayed on "Loading..." forever.
+            echo '$WowheadPower.registerAchievement(' . self::GetID()
+                . ', 0, {name_enus: "", tooltip_enus: ""});';
+            exit;
+        }
+        self::HandleAchievement();
+        echo '$WowheadPower.registerAchievement(' . (int) self::$m_achievement['id'] . ', 0, {'
+            . 'name_enus: ' . json_encode((string) self::$m_achievement['name'], JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', icon: ' . json_encode((string) self::$m_achievement['icon'], JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', tooltip_enus: ' . json_encode(self::GenerateTooltip(), JSON_INVALID_UTF8_SUBSTITUTE)
+            . '});';
+        exit;
     }
 }
 ?>

@@ -206,3 +206,25 @@ Test after updating: hard-refresh with Ctrl+F5, then hover a quest on
 Database > Factions > a faction. The quest tooltip (name, level and
 objectives) should appear instead of "Loading...". Item, NPC, spell,
 object and achievement links should show their tooltips too.
+
+### Loading audit
+
+The whole repository was then audited for the same "stuck on
+Loading..." class of bug. Fixed: item/achievement tooltips for
+missing ids and for names/descriptions containing an apostrophe
+(the script answer broke), item links carrying rand/ench/gems/sock
+variants (the answer registered under the plain id and never
+matched the waiting hover), spell buff tooltips, live search
+suggestions while typing (they returned a hard-coded "ragnaros"
+sample, so nothing ever matched), and the old ajax endpoints
+(comment rating/rate, achievement check, talent-calculator
+explored, visited page, contact form, profile status, weight
+scales) which returned the home page HTML to scripts waiting for
+a small answer. Those features need user accounts this install
+does not have, so they now answer honestly instead of hanging.
+
+Not loading bugs, left as they are: itemset/class/race/faction/
+pet/title/event/skill/currency/zone links are not intercepted by
+the tooltip script (they simply navigate), the 3D model viewer
+still needs the old Java applet, and jQuery/recaptcha still load
+from Google in the page header.

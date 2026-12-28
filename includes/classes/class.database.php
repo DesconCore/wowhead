@@ -104,7 +104,8 @@ Class WoW_Database extends WoW_Abstract {
             echo '$WowheadPower.registerSpell(' . $id . ', 0, {name_enus: '
                 . json_encode((string) $name, JSON_INVALID_UTF8_SUBSTITUTE)
                 . ', icon: ' . json_encode((string) $spell['icon'], JSON_INVALID_UTF8_SUBSTITUTE)
-                . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
+                . ', tooltip_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE)
+                . ', buff_enus: ' . json_encode($tooltip, JSON_INVALID_UTF8_SUBSTITUTE) . '});';
             exit;
         }
         $object = DB::World()->selectRow(

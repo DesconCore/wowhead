@@ -339,9 +339,40 @@ Class WoW_Items extends WoW_Abstract {
     private static function GetPower() {
         self::SetPowerLocale();
         self::LoadItem();
-        self::GenerateItemTooltip();
         header('Content-type: text/javascript');
-        echo sprintf("\$WowheadPower.registerItem('%d', 0, {\n\tname_enus: '%s',\n\tquality: %d,\n\ticon: '%s',\n\ttooltip_enus: '%s'\n});", self::$m_item->entry, self::$m_item->GetName(), self::$m_item->Quality, self::$m_item->icon, self::$m_item->tooltip);
+        // power.js keys the tooltip by id plus the rand/ench/gems/sock
+        // variants from the link; registering the plain id for such a
+        // link (or for a missing item) never matches the hover that is
+        // waiting, so it stayed on "Loading..." until "No response".
+        $key = self::GetID();
+        if(isset($_GET['rand'])) {
+            $key .= 'r' . (int) $_GET['rand'];
+        }
+        if(isset($_GET['ench'])) {
+            $key .= 'e' . (int) $_GET['ench'];
+        }
+        if(isset($_GET['gems'])) {
+            $gems = array_map('intval', explode(':', (string) $_GET['gems']));
+            $key .= 'g' . implode(',', $gems);
+        }
+        if(isset($_GET['sock'])) {
+            $key .= 's';
+        }
+        if(!self::$m_item || !self::$m_item->entry) {
+            echo '$WowheadPower.registerItem(' . json_encode((string) $key)
+                . ', 0, {name_enus: "", tooltip_enus: ""});';
+            exit;
+        }
+        self::GenerateItemTooltip();
+        // json_encode, not sprintf into single quotes: an apostrophe
+        // in the item name or description broke the script response
+        // and the hover never got its tooltip.
+        echo '$WowheadPower.registerItem(' . json_encode((string) $key) . ', 0, {'
+            . 'name_enus: ' . json_encode((string) self::$m_item->GetName(), JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', quality: ' . (int) self::$m_item->Quality
+            . ', icon: ' . json_encode((string) self::$m_item->icon, JSON_INVALID_UTF8_SUBSTITUTE)
+            . ', tooltip_enus: ' . json_encode((string) self::$m_item->tooltip, JSON_INVALID_UTF8_SUBSTITUTE)
+            . '});';
         exit;
     }
     

@@ -35,9 +35,8 @@ Class WoW_Search extends WoW_Abstract {
         }
         WoW_Template::SetPageData('search_query', $_GET['q']);
         self::$m_query = $_GET['q'];
-        if(isset($_GET['opensearch'])) {
-            echo '["ragnaros", ["Lil\' Ragnaros (Item)", "Ragnaros Core (Item)", "Spark of Ragnaros (Item)", "Sulfuras, Hand of Ragnaros (Item)", "Symbol of Ragnaros (Item)", "Ragnaros kills (Molten Core) (Achievement)", "Sulfuras, Hand of Ragnaros (Achievement)", "Sulfuras, Hand of Ragnaros - Guild Edition (Achievement)", "Dream of Ragnaros (Spell)", "Wrath of Ragnaros (Spell)"], [], [], [], [], [], [[3, 68385, "achievement_boss_ragnaros", 3], [3, 17982, "INV_Jewelry_Ring_25", 3], [3, 52332, "INV_Elemental_Primal_Fire", 1], [3, 17182, "INV_Hammer_Unique_Sulfuras", 5], [3, 10552, "INV_Jewelry_Talisman_04", 1], [10, 1099, "spell_fire_elemental_totem"], [10, 429, "inv_hammer_unique_sulfuras"], [10, 4997, "inv_hammer_unique_sulfuras"], [6, 75145, "INV_Chest_Cloth_57"], [6, 84402, "spell_fire_soulburn"]]]';
-            die;
+        if(isset($_GET['opensearch']) || isset($_GET['json'])) {
+            self::LiveSearch();
         }
         WoW_Template::SetPageData('disable_breadcrumb', true);
         WoW_Template::SetPageData('activeTab', 0);
@@ -45,6 +44,81 @@ Class WoW_Search extends WoW_Abstract {
         self::PerformSearch();
     }
     
+    // Live-search suggestions (global.js asks search?q=...&opensearch
+    // while typing). This used to return a hard-coded sample answer
+    // for "ragnaros", so the term never matched and no suggestion
+    // ever appeared. Answer with the real results, in the shape
+    // global.js expects: [query, [names], [], [], [], [], [],
+    // [[type, id, icon, extra], ...]] with the same type ids as
+    // g_types (1 npc, 2 object, 3 item, 5 quest, 6 spell, 7 zone,
+    // 15 skill).
+    private static function LiveSearch() {
+        self::PerformSearch();
+        $names = array();
+        $data = array();
+        $add = function($type, $id, $name, $icon = null, $extra = null) use (&$names, &$data) {
+            if(count($names) >= 10) {
+                return;
+            }
+            $names[] = (string) $name;
+            $row = array($type, (int) $id);
+            if($icon !== null || $extra !== null) {
+                $row[] = $icon;
+            }
+            if($extra !== null) {
+                $row[] = $extra;
+            }
+            $data[] = $row;
+        };
+        $onlyType = isset($_GET['type']) ? (int) $_GET['type'] : 0;
+        $want = function($type) use ($onlyType) {
+            return $onlyType === 0 || $onlyType === $type;
+        };
+        if($want(3) && !empty(self::$m_results['items'])) {
+            foreach(self::$m_results['items'] as $row) {
+                $add(3, $row['entry'], $row['name'],
+                    isset($row['icon']) ? $row['icon'] : null,
+                    isset($row['quality']) ? (int) $row['quality'] : null);
+            }
+        }
+        if($want(1) && !empty(self::$m_results['npcs'])) {
+            foreach(self::$m_results['npcs'] as $row) {
+                $add(1, $row['id'], $row['name']);
+            }
+        }
+        if($want(5) && !empty(self::$m_results['quests'])) {
+            foreach(self::$m_results['quests'] as $row) {
+                $add(5, $row['id'], $row['name']);
+            }
+        }
+        if($want(6) && !empty(self::$m_results['spells'])) {
+            foreach(self::$m_results['spells'] as $row) {
+                $add(6, $row['id'], $row['name'],
+                    isset($row['icon']) ? $row['icon'] : null,
+                    !empty($row['rank']) ? $row['rank'] : null);
+            }
+        }
+        if($want(2) && !empty(self::$m_results['objects'])) {
+            foreach(self::$m_results['objects'] as $row) {
+                $add(2, $row['id'], $row['name']);
+            }
+        }
+        if($want(15) && !empty(self::$m_results['skills'])) {
+            foreach(self::$m_results['skills'] as $row) {
+                $add(15, $row['id'], $row['name']);
+            }
+        }
+        if($want(7) && !empty(self::$m_results['zones'])) {
+            foreach(self::$m_results['zones'] as $row) {
+                $add(7, $row['id'], $row['name']);
+            }
+        }
+        header('Content-type: text/javascript');
+        echo json_encode(array(self::$m_query, $names, array(), array(),
+            array(), array(), array(), $data), JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+
     private static function PerformSearch() {
         self::PerformItemsSearch();
         self::PerformNPCsSearch();
@@ -67,7 +141,7 @@ Class WoW_Search extends WoW_Abstract {
             FROM `item_template_locale` AS `a`
             WHERE `a`.`locale` = '%s' AND `a`.`Name` LIKE '%s' LIMIT 200",
                 WoW_Locale::GetAzerothCoreLocale(),
-                '%' . self::$m_query . '%'
+                self::LikePattern()
             );
         }
         else {
@@ -76,7 +150,7 @@ Class WoW_Search extends WoW_Abstract {
             `a`.`entry`
             FROM `item_template` AS `a`
             WHERE `a`.`name` LIKE '%s' LIMIT 200",
-                '%' . self::$m_query . '%'
+                self::LikePattern()
             );
         }
         if(!$items) {

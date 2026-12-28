@@ -241,8 +241,14 @@ Class WoW {
                 self::GetRandomPage();
                 break;
             /** Community section **/
-            case 'blog':
             case 'forums':
+                if(self::GetPageAction() === 'editpost') {
+                    self::InitAjaxStub();
+                    break;
+                }
+                self::InitCommunity();
+                break;
+            case 'blog':
             case 'website-achievements':
             case 'contests':
             case 'xfire':
@@ -270,6 +276,23 @@ Class WoW {
             /** Custom sections **/
             case 'error':
                 WoW_Template::SetPageIndex('error');
+                break;
+            /** Ajax endpoints the old JS still calls **/
+            case 'comment':
+            case 'ajax-achievement-check':
+            case 'tc-explored':
+            case 'visited-page':
+            case 'contactus':
+            case 'cookie':
+                self::InitAjaxStub();
+                break;
+            case 'account':
+            case 'profile':
+                // Only the ajax actions; account=signin and profile
+                // links keep falling through to the normal page.
+                if(in_array(self::GetPageAction(), array('weightscales', 'status', 'resync'), true)) {
+                    self::InitAjaxStub();
+                }
                 break;
             default:
                 break;
@@ -530,6 +553,46 @@ Class WoW {
         }
     }
     
+    // The original site had user accounts, comments and website
+    // achievements behind these endpoints; this install does not.
+    // Without a route they returned the home page HTML, so the JS
+    // waiting on them spun forever (comment rating spinner), threw
+    // on eval, or alerted a page of HTML. Answer each caller in the
+    // shape it expects, honestly reporting "not available" where
+    // the caller has an error path for it.
+    private static function InitAjaxStub() {
+        $page = self::GetPageID();
+        $action = self::GetPageAction();
+        if($page === 'comment' && $action === 'rating') {
+            header('Content-type: application/json');
+            echo '{"success":false,"up":0,"down":0}';
+        }
+        elseif($page === 'comment' && $action === 'rate') {
+            // 0 = ok, 1 = banned, 3 = too many votes, else generic error
+            echo '2';
+        }
+        elseif($page === 'profile' && $action === 'status') {
+            // [processes, status, refresh, count, errcode, nresyncs];
+            // status 0 hides the queue box and stops polling.
+            echo '[0,0,0,0,0,0]';
+        }
+        elseif($page === 'account' && $action === 'weightscales') {
+            // Save expects a positive id; 0 shows the save-error alert.
+            echo '0';
+        }
+        elseif($page === 'contactus') {
+            echo 'unsupported';
+        }
+        elseif($page === 'cookie') {
+            echo '1';
+        }
+        // comment delete/detach/edit, forums editpost, profile resync,
+        // ajax-achievement-check, tc-explored and visited-page have
+        // no visible result to report: an empty answer is enough for
+        // their callbacks to finish instead of hanging.
+        exit;
+    }
+
     private static function InitData() {
         WoW_Template::SetPageIndex('data');
         $js_contents = null;
