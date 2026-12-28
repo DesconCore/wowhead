@@ -71,6 +71,19 @@ Class WoW_Template {
         if(file_exists($template)) {
             include($template);
         }
+        elseif(!$overall && strpos($template_name, 'content_') === 0 && $template_name !== 'content_unavailable') {
+            // Several database sections (zones, classes, currencies, ...)
+            // were never finished in the original project and have no
+            // content template. Show a placeholder instead of a blank
+            // page and an error in the log.
+            $fallback = WOW_DIRECTORY . '/includes/templates/' . self::GetTemplateTheme() . '/' . self::GetTemplateTheme() . '_content_unavailable.php';
+            if(file_exists($fallback)) {
+                include($fallback);
+            }
+            else {
+                WoW_Log::WriteError('%s : unable to find template "%s" (template theme: %s, overall: %d, path: %s)!', __METHOD__, $template_name, self::GetTemplateTheme(), (int) $overall, str_replace('/', '\\', $template));
+            }
+        }
         else {
             WoW_Log::WriteError('%s : unable to find template "%s" (template theme: %s, overall: %d, path: %s)!', __METHOD__, $template_name, self::GetTemplateTheme(), (int) $overall, str_replace('/', '\\', $template));
         }
