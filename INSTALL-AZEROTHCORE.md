@@ -291,3 +291,26 @@ Test after updating: hard-refresh with Ctrl+F5, open Baltharus the
 Warborn and check the Same model as tab - Location should read
 "The Ruby Sanctum" for every row. Database > NPCs should show real
 zone names (or "..." for unspawned NPCs), never "undefined".
+
+## 13. NPC screenshots
+
+NPC pages now show screenshots like the official site: a thumbnail
+in the Quick Facts infobox under "Screenshots (N)" and the
+Screenshots tab in Related, both opening the full-size viewer. The
+original project shipped no screenshot data, so every NPC said
+"None yet - Submit one!".
+
+Screenshots are plain image files, no database table needed. Drop
+them into `static/uploads/screenshots/npc/` named after the NPC
+entry id: `39751.jpg` (Baltharus the Warborn, included as the first
+example), `39751-2.jpg` for more, or a `39751/` folder of images.
+`.jpg`, `.jpeg`, `.png` and `.gif` are accepted; the first file
+found is the infobox image. Difficulty variants of a raid boss fall
+back to their `difficulty_entry_*` templates, so one image named
+after the base entry covers every variant page.
+
+Test after updating: hard-refresh with Ctrl+F5, open Baltharus the
+Warborn - the infobox should read "Screenshots (1)" with his picture
+under it, clicking it opens the viewer, and the Related tab
+"Screenshots" shows the same image. NPCs without a file still say
+"None yet - Submit one!".

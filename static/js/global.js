@@ -9120,7 +9120,7 @@ Listview.templates = {
             q.onclick = $WH.rf2;
             var v = $WH.ce("img"),
                 t = Math.min(150 / k.width, 150 / k.height);
-            v.src = g_staticUrl + "/uploads/screenshots/thumb/" + k.id + ".jpg";
+            v.src = k.url ? k.url : g_staticUrl + "/uploads/screenshots/thumb/" + k.id + ".jpg";
             $WH.ae(q, v);
             $WH.ae(e, q);
             var p = $WH.ce("div");
@@ -9134,26 +9134,24 @@ Listview.templates = {
                 $WH.ae(p, q);
                 $WH.ae(p, $WH.ct(" "))
             }
-            var j = $WH.ce("span");
             if (m) {
-                g_formatDate(j, f, o)
-            } else {
-                g_formatDate(j, f, o, 0, 1)
+                var j = $WH.ce("span");
+                g_formatDate(j, f, o);
+                $WH.ae(p, j);
+                $WH.ae(p, $WH.ct(" " + LANG.dash + " "));
+                var q = $WH.ce("a");
+                q.href = "javascript:;";
+                q.onclick = ContactTool.show.bind(ContactTool, {
+                    mode: 3,
+                    screenshot: k
+                });
+                if (!$WH.isset("g_thottbot") || !g_thottbot) {
+                    q.className = "icon-report"
+                }
+                g_addTooltip(q, LANG.report_tooltip, "q2");
+                $WH.ae(q, $WH.ct(LANG.report));
+                $WH.ae(p, q)
             }
-            $WH.ae(p, j);
-            $WH.ae(p, $WH.ct(" " + LANG.dash + " "));
-            var q = $WH.ce("a");
-            q.href = "javascript:;";
-            q.onclick = ContactTool.show.bind(ContactTool, {
-                mode: 3,
-                screenshot: k
-            });
-            if (!$WH.isset("g_thottbot") || !g_thottbot) {
-                q.className = "icon-report"
-            }
-            g_addTooltip(q, LANG.report_tooltip, "q2");
-            $WH.ae(q, $WH.ct(LANG.report));
-            $WH.ae(p, q);
             $WH.ae(e, p);
             p = $WH.ce("div");
             p.style.position = "relative";
@@ -18749,7 +18747,7 @@ function ss_appendSticky() {
         var l = (lv_videos && lv_videos.length ? [120, 90] : [150, 150]);
         var e = $WH.ce("img"),
             d = Math.min(l[0] / b.width, l[1] / b.height);
-        e.src = g_staticUrl + "/uploads/screenshots/thumb/" + b.id + ".jpg";
+        e.src = b.url ? b.url : g_staticUrl + "/uploads/screenshots/thumb/" + b.id + ".jpg";
         e.width = Math.round(d * b.width);
         e.height = Math.round(d * b.height);
         e.className = "border";
