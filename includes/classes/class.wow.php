@@ -58,36 +58,57 @@ Class WoW {
     }
         
     private static function ParseUrl() {
-        $request_uri = explode('/', $_SERVER['REQUEST_URI']);
-        if(!is_array($request_uri)) {
-            WoW_Template::SetPageIndex('error');
-            return false;
-        }
-        $count = count($request_uri);
-        $page_url = $request_uri[$count-1]; // required page
-        $filtered_url = explode('?', $page_url);
-        $page_id = '';
-        if(is_array($filtered_url)) {
-            // Extract sub info
-            $sub_info = explode('=', $filtered_url[0]);
-            if(is_array($sub_info) && isset($sub_info[1])) {
-                self::SetPageAction($sub_info[1]); // ID or category filer
+        // Generated links look like /wowhead/index.php?/items=2?filter=...
+        // so they work even when Apache mod_rewrite/.htaccess is off.
+        // Pretty URLs (/wowhead/items=2) keep working when rewrite is on.
+        $uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/';
+        $route = '';
+        $params = '';
+        $marker = strpos($uri, 'index.php?');
+        if($marker !== false) {
+            $rest = ltrim(substr($uri, $marker + strlen('index.php?')), '/');
+            $split = strcspn($rest, '?&');
+            $route = substr($rest, 0, $split);
+            if($split < strlen($rest)) {
+                $params = substr($rest, $split + 1);
             }
-            $page_id = $sub_info[0];
         }
         else {
-            // "?" was not found. Try to find subinfo again.
-            $sub_info = explode('=', $page_url);
-            if(is_array($sub_info) && isset($sub_info[1])) {
-                self::SetPageAction($sub_info[1]); //
-                $page_id = $sub_info[0];
+            $path = parse_url($uri, PHP_URL_PATH);
+            $path = rtrim(is_string($path) ? $path : '', '/');
+            $segments = explode('/', $path);
+            $route = end($segments);
+            if($route === 'index.php' || $route === trim(self::GetBasePath(), '/')) {
+                $route = '';
             }
-            else {
-                $page_id = $filtered_url[0];
+            // Query style fallback: /wowhead/?items or /wowhead/?item=123
+            if($route === '' && !empty($_SERVER['QUERY_STRING'])) {
+                $query = ltrim($_SERVER['QUERY_STRING'], '/');
+                $split = strcspn($query, '?&');
+                $candidate = substr($query, 0, $split);
+                if(preg_match('/^[a-z][a-z0-9-]*(=.*)?$/', $candidate)) {
+                    $route = $candidate;
+                    if($split < strlen($query)) {
+                        $params = substr($query, $split + 1);
+                    }
+                }
             }
         }
-        // PageID is in $page_id variable.
-        self::SetPageID($page_id);
+        if($params !== '') {
+            // filter/q/class/... arrive after the route, separated by
+            // '?' or '&'; expose them as normal $_GET values.
+            parse_str(str_replace('?', '&', $params), $parsed_params);
+            foreach($parsed_params as $key => $value) {
+                if(!isset($_GET[$key])) {
+                    $_GET[$key] = $value;
+                }
+            }
+        }
+        $sub_info = explode('=', urldecode($route), 2);
+        if(isset($sub_info[1])) {
+            self::SetPageAction($sub_info[1]); // ID or category filter
+        }
+        self::SetPageID($sub_info[0] === 'index.php' ? '' : $sub_info[0]);
         // Run appropriate page
         self::RunWoW();
     }
@@ -513,24 +534,49 @@ Class WoW {
         WoW_Template::SetPageIndex(strpos(self::GetPageID(), $g_types[0]) !== false ? $g_types[0] : $g_types[1]);
     }
     
+    // Folder the site actually runs in, detected from the request so a
+    // stale or empty WoWConfig::$WoW_Path cannot break every link.
+    // The config value is only a fallback (e.g. command line).
+    private static function GetBasePath() {
+        if(!empty($_SERVER['SCRIPT_NAME'])) {
+            $dir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+            return $dir === '/' ? '' : rtrim($dir, '/');
+        }
+        return rtrim(WoWConfig::$WoW_Path, '/');
+    }
+
+    // Prefix for every generated link. Links become
+    // /wowhead/index.php?/items, /wowhead/index.php?/item=123, ...
+    // which Apache serves without mod_rewrite or .htaccess.
     public static function GetWoWPath() {
-        return WoWConfig::$WoW_Path;
+        return self::GetBasePath() . '/index.php?';
     }
     
     public static function GetStaticUrl() {
-        return strpos(WoWConfig::$Static_Url, 'http:') !== false ? WoWConfig::$Static_Url : sprintf('http://%s%s', $_SERVER['SERVER_NAME'], WoWConfig::$Static_Url);
+        if(strpos(WoWConfig::$Static_Url, 'http:') !== false) {
+            return WoWConfig::$Static_Url;
+        }
+        $static = WoWConfig::$Static_Url;
+        $configured_base = rtrim(WoWConfig::$WoW_Path, '/');
+        if($configured_base !== '' && strpos($static, $configured_base . '/') === 0) {
+            // Keep CSS/JS/images working if the folder was renamed or
+            // WoW_Path in the config is stale.
+            $static = self::GetBasePath() . substr($static, strlen($configured_base));
+        }
+        return sprintf('http://%s%s', $_SERVER['SERVER_NAME'], $static);
     }
     
     public static function GetUrl() {
-        return sprintf('http://%s', self::GetDomain());
+        // Callers append 'data=user' or '/search' directly to this.
+        return sprintf('http://%s%s/index.php?/', $_SERVER['SERVER_NAME'], self::GetBasePath());
     }
-    
+
     public static function GetDomain() {
-        return sprintf('%s%s/', $_SERVER['SERVER_NAME'], WoWConfig::$WoW_Path);
+        return sprintf('%s%s/', $_SERVER['SERVER_NAME'], self::GetBasePath());
     }
-    
+
     public static function GetCurrentPageUrl() {
-        return sprintf('%s%s', WoW::GetDomain(), WoW_Template::GetPageData('page_url'));
+        return sprintf('%sindex.php?/%s', WoW::GetDomain(), WoW_Template::GetPageData('page_url'));
     }
     
     public static function GetSiteTitle() {

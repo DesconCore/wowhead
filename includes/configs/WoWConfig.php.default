@@ -25,7 +25,9 @@ class WoWConfig
     /**
      * Path of the site below the web root, without a trailing slash.
      *
-     * Example: the folder is root/wowhead and the site opens at
+     * This is only a fallback now: the real folder is detected from
+     * each request, so links keep working even if this value is stale
+     * or empty. Example: root/wowhead opens at
      * http://localhost/wowhead/ - keep '/wowhead'.
      * If the site is in the web root itself, use '' (empty).
      */

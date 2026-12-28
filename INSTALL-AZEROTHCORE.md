@@ -57,6 +57,8 @@ With the folder layout above, the defaults already match:
 - `$DefaultLocale = 'en'` (English; pt-BR is a later step)
 
 Only change these if the folder name or location is different.
+`$WoW_Path` is only a fallback: the site folder is detected from each
+request, so a stale or empty value there no longer breaks the links.
 
 ## 5. Open the site
 
@@ -125,3 +127,18 @@ Not expected yet:
 - Item icons and zone maps are missing from this repository; the old
   download links are dead. They are restored from another source in a
   later step.
+
+## 7. Database links
+
+Generated links look like `http://localhost/wowhead/index.php?/items`
+and `http://localhost/wowhead/index.php?/item=123`. They do not need
+Apache mod_rewrite or `.htaccess`, so the Database menu (Items, NPCs,
+Quests, Achievements, ...) works on a plain USBWebServer install.
+Pretty URLs such as `http://localhost/wowhead/items` are still
+accepted when rewrite is enabled.
+
+Test after updating: hard-refresh with Ctrl+F5, then open Database >
+Items, an item, Database > NPCs, an NPC, Database > Quests, a quest
+and a search. Sections that were never finished in the original
+project (Classes, Races, Zones, ...) show a "not available yet" page
+instead of a broken link.
