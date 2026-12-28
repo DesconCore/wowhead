@@ -415,3 +415,35 @@ Quick Facts and Spell Details should show Cost None, Cooldown
 Physical and Effect #1 Dummy, with no empty rank or level 0.
 Then open a normal spell such as Frostbolt and check the
 tooltip box, description and Other ranks.
+
+## 18. WowheadParser for WotLK
+
+`tools/wowhead-parser/` holds a command line parser that reads
+Wrath of the Lich King pages from the official Wowhead
+(`www.wowhead.com/wotlk/...`) and writes reviewable SQL for
+AzerothCore: NPC drops/skinning/pickpocketing, vendor items, quest
+starters/enders, item sources, object loot and quest relations go
+to `acore_world`; item sets (name, pieces, bonuses) go to a
+`wowhead_itemset` table in this site's `wowhead` database. It never
+connects to a database: review the generated file, back up, then
+import it yourself. This replaces the idea of using the old
+AshamaneProject WowheadParser, which targeted retail TrinityCore
+tables that do not exist in AzerothCore.
+
+On Windows, double-click
+`tools/wowhead-parser/run-wowhead-parser.bat` and type for example
+`npc 36597`; it finds the USBWebServer `php.exe` by itself. From a
+terminal: `php WowheadParser.php npc 36597 --out=icc.sql`, and
+`php WowheadParser.php --help` lists every option, including
+`--loot-entry` for NPCs whose `lootid` differs from their entry,
+`--trainer-id` for `trainer_spell` rows, `--screenshots-dir` to
+download the NPC screenshot into
+`static/uploads/screenshots/npc/`, and `--input-dir`/`--cache-dir`
+for saved pages. By default only the exact generated loot/vendor/
+quest pairs are deleted before inserting, so unrelated rows are
+kept; vendor items costing emblems are skipped with a warning
+because the page does not give their ExtendedCost id.
+
+Test after updating: run the parser for one NPC you know, open the
+generated `.sql`, and check the loot chances and item IDs against
+the official WotLK page before importing anything.
