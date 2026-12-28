@@ -1,9 +1,10 @@
-# Installing on AzerothCore (step 1)
+# Installing on AzerothCore (steps 1-2)
 
-This is step 1 of reviving this old Wowhead clone: configure it for
-AzerothCore and open the home page on current PHP. Item, NPC and quest
-pages are adapted in later steps, together with the `wowhead_*` tables
-and the missing icons/maps.
+Step 1 configured this old Wowhead clone for AzerothCore and opened the
+home page on current PHP. Step 2 imports the `wowhead_*` tables, which
+fixes the `wowhead_db_version` / `wowhead_site_titles` errors in
+`_debug/tmp.dbg`. Item, NPC and quest queries and the missing
+icons/maps are adapted in later steps.
 
 ## 1. Put the files in the web root
 
@@ -56,15 +57,50 @@ Expected in step 1:
   yet, the site still opens and the warning is written to
   `_debug/tmp.dbg`.
 
+## 6. Import the wowhead_* tables (step 2)
+
+The dump was audited before this step: every `DROP`, `CREATE` and
+`INSERT` in it only touches tables whose names start with `wowhead_`.
+It does not change AzerothCore tables such as `item_template` or
+`creature_template`. Still, back up your world database first.
+
+1. Extract `sql/wowhead_r2.7z` into the `sql` folder. You should get
+   `wowhead_r2.sql` (about 5 MB) and `wowhead_r2_data.sql` (about
+   248 MB, mostly spell/icon DBC data).
+2. Run `sql/import-wowhead-tables.bat`. It asks for the MySQL user,
+   port (USBWebServer default 3307) and world database name
+   (`acore_world`), and MySQL itself asks for the password. The
+   password is not saved anywhere.
+3. The script imports, in this order:
+   - `wowhead_r2.sql`
+   - `wowhead_r2_data.sql`
+   - `updates/wowhead_r7_ext_cost.sql`
+   - `updates/wowhead_r24_titles.sql`
+   - `azerothcore_site_titles_fix.sql` (renames the old misspelled
+     `titile_fr` column to `title_fr`)
+4. Do not use phpMyAdmin for the 248 MB data file; it will time out.
+   The `.bat` uses `mysql.exe` directly for that reason.
+
+Verify afterwards, in phpMyAdmin or MySQL:
+
+```sql
+SELECT revision FROM wowhead_db_version;   -- expect 24
+SELECT COUNT(*) FROM wowhead_site_titles;  -- expect 55
+```
+
+Then delete the old `_debug/tmp.dbg`, open
+`http://localhost/wowhead/` and press Ctrl+F5. The
+`wowhead_db_version` and `wowhead_site_titles` errors should no longer
+appear in the new log.
+
 Not expected yet:
 
-- Item, NPC and quest pages may be empty or show errors. Their queries
-  still target the old MaNGOS schema and the `wowhead_*` tables are not
-  imported yet. That is step 2.
+- Item, NPC and quest pages may still be empty or show errors. Their
+  queries still target the old MaNGOS schema, and a few referenced
+  tables (`wowhead_classes`, `wowhead_races`, `wowhead_faction`,
+  `wowhead_pets`, `wowhead_itemset`, `wowhead_rating`,
+  `wowhead_instance_data`) are not in the old dump at all. That is a
+  later step.
 - Item icons and zone maps are missing from this repository; the old
   download links are dead. They are restored from another source in a
   later step.
-
-Do not import the old `sql/wowhead_r2.7z` dump into your world database
-yet. It is checked and adapted first, so nothing old lands in
-`acore_world` by accident.
