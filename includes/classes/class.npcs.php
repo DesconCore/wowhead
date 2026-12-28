@@ -230,7 +230,9 @@ Class WoW_NPCs extends WoW_Abstract {
                 $model_id[] = self::$m_npc['modelid_' . $i];
             }
         }
-        self::$m_npc['npcs'] = self::GetNpcSameModel($model_id, self::$m_npc['entry']);
+        self::$m_npc['npcs'] = self::GetNpcSameModel($model_id, self::$m_npc['entry'],
+            isset(self::$m_npc['zone_info']) ? self::$m_npc['zone_info'] : null,
+            self::$m_npc['name']);
     }
     
     // Hover tooltip endpoint (power.js asks npc=<id>&power).
@@ -281,7 +283,7 @@ Class WoW_NPCs extends WoW_Abstract {
         return self::$m_npc;
     }
     
-    public static function GetNpcSameModel($modelId, $entry) {
+    public static function GetNpcSameModel($modelId, $entry, $fallbackZone = null, $fallbackName = null) {
         $creatures = DB::World()->select("
         SELECT
         `a`.`entry`,
@@ -313,10 +315,26 @@ Class WoW_NPCs extends WoW_Abstract {
                 }
             }
             $cr['zone_info'] = WoW_Utils::GetNpcAreaInfo($cr['entry']);
+            if(!is_array($cr['zone_info']) && is_array($fallbackZone)
+                && self::BaseNpcName($cr['name']) === self::BaseNpcName($fallbackName)) {
+                // Same-name, same-model entries with no spawn of their
+                // own are difficulty variants or script-summoned clones
+                // of the NPC being viewed (e.g. the Baltharus clone
+                // 39899): they live where he lives, so inherit his zone
+                // instead of showing the unknown-location diamond.
+                $cr['zone_info'] = $fallbackZone;
+            }
         }
         return $creatures;
     }
     
+    // "Baltharus the Warborn (1)" and "Baltharus the Warborn" are the
+    // same boss; difficulty variants carry the " (1)" suffix in the
+    // template name.
+    private static function BaseNpcName($name) {
+        return strtolower(trim(preg_replace('/\s*\(\d+\)\s*$/', '', (string) $name)));
+    }
+
     public static function GetNpcAchievements($entry) {
         return DB::World()->select("
         SELECT

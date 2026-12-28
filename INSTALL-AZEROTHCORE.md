@@ -314,3 +314,32 @@ Warborn - the infobox should read "Screenshots (1)" with his picture
 under it, clicking it opens the viewer, and the Related tab
 "Screenshots" shows the same image. NPCs without a file still say
 "None yet - Submit one!".
+
+## 14. Baltharus screenshot and location, second pass
+
+The first screenshot pass did not show on a site updated from the
+GitHub ZIP: the example image `39751.jpg` is a binary file and
+binary uploads are refused, so the ZIP never contained it and the
+infobox stayed on "None yet - Submit one!". The Baltharus picture
+is now also bundled as base64 text in `class.screenshots.php` and
+served by `screenshot.php?npc=39751`, so the GitHub ZIP alone is
+enough. A real file in `static/uploads/screenshots/npc/` still
+wins over the bundled copy.
+
+The Same model as Location column also still showed the
+unknown-location diamond for two Baltharus rows. The difficulty
+links form a chain (39751 -> 39920 -> 39922), so the one-level
+fallback never reached the spawned base entry from 39922; the
+family lookup is now transitive (`WoW_Utils::GetDifficultyFamily`,
+also used for screenshots). The remaining row, the script-summoned
+clone 39899, has no spawn and no difficulty link; same-name,
+same-model entries now inherit the viewed NPC's zone. A creature
+with no spawn is a normal state and no longer writes a
+"was not found in `creature` table" line to `_debug/tmp.dbg`.
+
+Test after updating: download the GitHub ZIP over the `wowhead`
+folder keeping your config files, delete the old `_debug/tmp.dbg`,
+Ctrl+F5 and open Baltharus the Warborn. The infobox should read
+"Screenshots (1)" with his picture, and every Same model as row
+should read "The Ruby Sanctum" - no diamond. The new `tmp.dbg`
+should have no "was not found" lines.

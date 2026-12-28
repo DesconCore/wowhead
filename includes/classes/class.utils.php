@@ -665,29 +665,74 @@ Class WoW_Utils {
         }
     }
     
+    /**
+     * Every creature_template entry linked to $entry through the
+     * difficulty_entry_* columns, in both directions and transitively.
+     *
+     * The links form chains, not just one level: Baltharus the Warborn
+     * is 39751 (10-man) -> 39920 (25-man) -> 39922, so a one-level
+     * lookup from 39922 never reaches the spawned 39751 and its zone
+     * came out as the unknown-location diamond. The same family is
+     * used for spawns (below) and for NPC screenshots.
+     */
+    public static function GetDifficultyFamily($entry) {
+        $entry = (int) $entry;
+        if($entry <= 0) {
+            return array();
+        }
+        $family = array($entry => true);
+        $frontier = array($entry);
+        // Bounded walk: difficulty chains are a few entries long, the
+        // cap only guards against a corrupt cyclic template.
+        for($depth = 0; $depth < 8 && $frontier; ++$depth) {
+            $rows = DB::World()->select("
+            SELECT `entry`, `difficulty_entry_1`, `difficulty_entry_2`, `difficulty_entry_3`
+            FROM `creature_template`
+            WHERE `entry` IN (%s)
+               OR `difficulty_entry_1` IN (%s)
+               OR `difficulty_entry_2` IN (%s)
+               OR `difficulty_entry_3` IN (%s)",
+                $frontier, $frontier, $frontier, $frontier);
+            if(!is_array($rows)) {
+                break;
+            }
+            $frontier = array();
+            foreach($rows as $row) {
+                foreach(array('entry', 'difficulty_entry_1', 'difficulty_entry_2', 'difficulty_entry_3') as $field) {
+                    $related = isset($row[$field]) ? (int) $row[$field] : 0;
+                    if($related > 0 && !isset($family[$related])) {
+                        $family[$related] = true;
+                        $frontier[] = $related;
+                    }
+                }
+            }
+        }
+        return array_keys($family);
+    }
+
     public static function GetNpcAreaInfo($entry, $npc_coordinates = null, $game_points = false) {
         if(!$npc_coordinates) {
             // Difficulty variants (10/25-man, heroic) have no spawn of
-            // their own in `creature` - the base entry is spawned and the
-            // core swaps the template. Fall back to the base entry's spawn
-            // (or to a spawned difficulty variant) so raid bosses still
-            // resolve to their zone instead of "undefined".
+            // their own in `creature` - the base entry is spawned and
+            // the core swaps the template. Search the whole difficulty
+            // family (transitively, see GetDifficultyFamily) so raid
+            // bosses still resolve to their zone instead of the
+            // unknown-location diamond.
+            $family = self::GetDifficultyFamily($entry);
+            if(!$family) {
+                $family = array((int) $entry);
+            }
             $npc_coordinates = DB::World()->selectRow("
             SELECT `c`.`guid`, `c`.`map`, `c`.`position_x`, `c`.`position_y`
             FROM `creature` AS `c`
-            WHERE `c`.`id` = %1\$d
-               OR `c`.`id` IN (SELECT `entry` FROM `creature_template`
-                               WHERE `difficulty_entry_1` = %1\$d
-                                  OR `difficulty_entry_2` = %1\$d
-                                  OR `difficulty_entry_3` = %1\$d)
-               OR `c`.`id` IN (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = %1\$d)
-               OR `c`.`id` IN (SELECT `difficulty_entry_2` FROM `creature_template` WHERE `entry` = %1\$d)
-               OR `c`.`id` IN (SELECT `difficulty_entry_3` FROM `creature_template` WHERE `entry` = %1\$d)
-            ORDER BY (`c`.`id` = %1\$d) DESC
-            LIMIT 1", $entry);
+            WHERE `c`.`id` IN (%s)
+            ORDER BY (`c`.`id` = %d) DESC, `c`.`id` ASC
+            LIMIT 1", $family, (int) $entry);
         }
         if(!is_array($npc_coordinates)) {
-            WoW_Log::WriteLog('%s : creature #%d was not found in `creature` table!', __METHOD__, $entry);
+            // No spawn is a normal state for script-summoned creatures
+            // (e.g. the Baltharus clone 39899); the caller renders the
+            // unknown-location marker. Not an error, so no log line.
             return false;
         }
         $area_data = DB::World()->selectRow("

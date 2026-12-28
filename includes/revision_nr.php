@@ -1,4 +1,3 @@
 <?php
-define('WOW_REVISION', 31);
+define('WOW_REVISION', 32);
 define('DB_VERSION', 24);
-?>

@@ -19,3 +19,8 @@ named after the base entry covers the 10/25-man and heroic pages too.
 
 No database table and no restart needed - just add the file and
 refresh the NPC page.
+
+Note: the Baltharus picture (39751) is also bundled in the code as
+base64 text and served by `screenshot.php?npc=39751`, because the
+image file cannot travel through the GitHub ZIP download. Dropping
+a real `39751.jpg` here overrides the bundled copy.
