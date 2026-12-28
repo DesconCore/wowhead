@@ -552,6 +552,13 @@ Class WoW {
         return self::GetBasePath() . '/index.php?';
     }
     
+    // Icon endpoint (icon.php in the site folder). The icon files are
+    // not in this repository; icon.php serves them from the local
+    // static folder or the sibling Armory install. See icon.php.
+    public static function GetIconUrl() {
+        return self::GetBasePath() . '/icon.php';
+    }
+
     public static function GetStaticUrl() {
         if(strpos(WoWConfig::$Static_Url, 'http:') !== false) {
             return WoWConfig::$Static_Url;

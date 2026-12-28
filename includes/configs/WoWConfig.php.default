@@ -41,4 +41,15 @@ class WoWConfig
      * A full URL on another host also works.
      */
     public static $Static_Url        = '/wowhead/static';
+
+    /**
+     * Folder with the Armory icon files (wow-icons/_images), used by
+     * icon.php when static/images/wow/icons/ has no icon files.
+     * Relative to this site's folder, or an absolute path.
+     * With root/wowhead next to root/Armory this default already works.
+     * If your WoWConfig.php was created before this setting existed,
+     * copy this line into it; without it icon.php still tries
+     * ../Armory/wow-icons/_images on its own.
+     */
+    public static $ArmoryIconsPath   = '../Armory/wow-icons/_images';
 }

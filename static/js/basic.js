@@ -1682,7 +1682,7 @@ $WH.Tooltip = {
     setIcon: function (a) {
         $WH.Tooltip.prepare();
         if (a) {
-            $WH.Tooltip.icon.style.backgroundImage = "url(../images/wow/icons/medium/" + a.toLowerCase() + ".jpg)";
+            $WH.Tooltip.icon.style.backgroundImage = "url(" + (typeof g_icon == "function" ? g_icon("medium", a) : "icon.php?size=medium&name=" + encodeURIComponent(a.toLowerCase())) + ")";
             $WH.Tooltip.icon.style.visibility = "visible"
         } else {
             $WH.Tooltip.icon.style.backgroundImage = "none";

@@ -603,6 +603,7 @@ display:block;
 position:absolute;
 z-index:5;
 background-repeat:no-repeat;
+background-size:100% 100%;
 }
 
 .iconsmall ins {
@@ -1045,11 +1046,13 @@ background-image:url(../images/Icon/large/border/q10.png);
 .icontiny {
 padding-left:18px!important;
 background:left center no-repeat;
+background-size:15px 15px;
 }
 
 .icontinyr {
 padding-right:18px!important;
 background:right center no-repeat;
+background-size:15px 15px;
 }
 
 .icon-add {

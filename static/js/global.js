@@ -1927,7 +1927,7 @@ var Icon = {
         if (b.indexOf("/") != -1) {
             a.backgroundImage = "url(" + b + ")"
         } else {
-            a.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/" + Icon.sizes[c] + "/" + b.toLowerCase() + ".jpg)"
+            a.backgroundImage = "url(" + g_icon(Icon.sizes[c], b) + ")"
         }
         Icon.moveTexture(d, c, 0, 0)
     },
@@ -2085,7 +2085,7 @@ var Icon = {
                 },
                 onSubmit: function (f, e, c, d) {
                     if (c == "original") {
-                        var g = window.open(g_staticUrl + "/images/wow/icons/large/" + e.icon.toLowerCase() + ".jpg", "_blank");
+                        var g = window.open(g_icon("large", e.icon), "_blank");
                         g.focus();
                         return false
                     }
@@ -4474,7 +4474,7 @@ Listview.extraCols = {
                 var b = $WH.ce("a");
                 b.href = wowheadUrl + "/achievement=" + c.achievement;
                 b.className = "icontiny";
-                b.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + g_achievements[c.achievement].icon.toLowerCase() + ".gif)";
+                b.style.backgroundImage = "url(" + g_icon("tiny", g_achievements[c.achievement].icon) + ")";
                 b.style.whiteSpace = "nowrap";
                 $WH.st(b, g_achievements[c.achievement]["name_" + Locale.getName()]);
                 $WH.ae(d, b)
@@ -5004,7 +5004,7 @@ Listview.funcBox = {
                         c.style.paddingTop = "4px";
                         r.href = wowheadUrl + "/item=" + e;
                         r.className = "q" + u.quality + " icontiny";
-                        r.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + u.icon.toLowerCase() + ".gif)";
+                        r.style.backgroundImage = "url(" + g_icon("tiny", u.icon) + ")";
                         r.style.whiteSpace = "nowrap";
                         $WH.st(r, u["name_" + Locale.getName()]);
                         $WH.ae(c, r);
@@ -6126,7 +6126,7 @@ Listview.funcBox = {
                 m = $WH.ce("a");
                 m.href = wowheadUrl + "/item=" + p;
                 m.className = "moneyitem";
-                m.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + j.toLowerCase() + ".gif)";
+                m.style.backgroundImage = "url(" + g_icon("tiny", j) + ")";
                 $WH.ae(m, $WH.ct(f));
                 $WH.ae(h, m)
             }
@@ -6152,7 +6152,7 @@ Listview.funcBox = {
                     m.href = wowheadUrl + "/currency=" + n;
                 }
                 m.className = "icontinyr tip q1";
-                m.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + j[(g == 3 ? 1 : g - 1)].toLowerCase() + ".gif)";
+                m.style.backgroundImage = "url(" + g_icon("tiny", j[(g == 3 ? 1 : g - 1)]) + ")";
                 m.onmouseover = Listview.funcBox.moneyCurrencyOver.bind(m, n, f);
                 m.onmousemove = $WH.Tooltip.cursorUpdate;
                 m.onmouseout = $WH.Tooltip.hide;
@@ -6160,7 +6160,7 @@ Listview.funcBox = {
                 if (g == 3) {
                     l = $WH.ce("span");
                     l.className = "icontinyr";
-                    l.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + j[0].toLowerCase() + ".gif)";
+                    l.style.backgroundImage = "url(" + g_icon("tiny", j[0]) + ")";
                     $WH.ae(m, l);
                     m = l
                 }
@@ -6696,7 +6696,7 @@ Listview.templates = {
                             j.style.whiteSpace = "nowrap";
                             if (c.icon) {
                                 j.className += " icontiny";
-                                j.style.backgroundImage = 'url("' + g_staticUrl + "/images/wow/icons/tiny/" + c.icon.toLowerCase() + '.gif")'
+                                j.style.backgroundImage = 'url("' + g_icon("tiny", c.icon) + '")'
                             }
                             $WH.ae(j, $WH.ct(c.n));
                             $WH.ae(d, j)
@@ -7891,7 +7891,7 @@ Listview.templates = {
                 if (a.reqclass) {
                     var b = Listview.funcBox.assocBinFlags(a.reqclass, g_chr_classes);
                     var c = b[0];
-                    var d = $("<a>").css("background-image", 'url("' + g_staticUrl + "/images/wow/icons/tiny/class_" + g_file_classes[c] + '.gif")').addClass("icontiny").addClass("c" + c).attr("href", "/class=" + c).text(g_chr_classes[c]);
+                    var d = $("<a>").css("background-image", 'url("' + g_icon("tiny", "class_" + g_file_classes[c]) + '")').addClass("icontiny").addClass("c" + c).attr("href", "/class=" + c).text(g_chr_classes[c]);
                     $(e).append(d)
                 }
             },
@@ -8060,7 +8060,7 @@ Listview.templates = {
                     b.addClass("q1");
                     if (g_gatheredcurrencies[a.project.currency]) {
                         b.addClass("icontinyr tip");
-                        b.css("background-image", "url(" + g_staticUrl + "/images/wow/icons/tiny/" + g_gatheredcurrencies[a.project.currency].icon[0].toLowerCase() + ".gif)");
+                        b.css("background-image", "url(" + g_icon("tiny", g_gatheredcurrencies[a.project.currency].icon[0]) + ")");
                         b.mouseover(function (d) {
                             $WH.Tooltip.showAtCursor(d, g_gatheredcurrencies[a.project.currency]["name_" + Locale.getName()], 0, 0, "q")
                         });
@@ -9673,7 +9673,7 @@ Listview.templates = {
                             var j = $WH.ce("a");
                             j.href = wowheadUrl + "/item=" + c[e];
                             j.className = "q" + l.quality + " icontiny";
-                            j.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + l.icon.toLowerCase() + ".gif)";
+                            j.style.backgroundImage = "url(" + g_icon("tiny", l.icon) + ")";
                             $WH.ae(j, $WH.ct(l["name_" + Locale.getName()]));
                             var k = $WH.ce("span");
                             $WH.ae(k, j);
@@ -9690,7 +9690,7 @@ Listview.templates = {
                             var j = $WH.ce("a");
                             j.href = wowheadUrl + "/spell=" + b[e];
                             j.className = "q8 icontiny";
-                            j.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + l.icon.toLowerCase() + ".gif)";
+                            j.style.backgroundImage = "url(" + g_icon("tiny", l.icon) + ")";
                             $WH.ae(j, $WH.ct(l["name_" + Locale.getName()]));
                             var k = $WH.ce("span");
                             $WH.ae(k, j);
@@ -9935,7 +9935,7 @@ Listview.templates = {
                                     }
                                     if (c.t == 5) {
                                         h.className += " icontiny";
-                                        h.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/quest_start.gif)"
+                                        h.style.backgroundImage = "url(" + g_icon("tiny", "quest_start") + ")"
                                     }
                                     $WH.ae(h, $WH.ct(c.n));
                                     $WH.ae(d, h)
@@ -10202,7 +10202,7 @@ Listview.templates = {
                 var d = pr_getSpecFromTalents(c.classs, e);
                 var b = $WH.ce("a");
                 b.className = "icontiny tip " + (($WH.isset("g_thottbot") && g_thottbot) ? "q" : "q1");
-                b.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + d.icon.toLowerCase() + ".gif)";
+                b.style.backgroundImage = "url(" + g_icon("tiny", d.icon) + ")";
                 b.href = this.getItemLink(c) + "#talents";
                 b.rel = "np";
                 b.onmouseover = function (a) {
@@ -10884,7 +10884,7 @@ var LiveSearch = new function () {
                 }
                 if ((type == 3 || type == 6 || type == 9 || type == 10 || type == 13 || type == 14 || type == 15 || type == 17) && param1) {
                     div.className += " live-search-icon";
-                    div.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/small/" + param1.toLowerCase() + ".jpg)"
+                    div.style.backgroundImage = "url(" + g_icon("small", param1) + ")"
                 } else {
                     if ((type == 5 || type == 11) && param1 >= 1 && param1 <= 2) {
                         div.className += " live-search-icon-quest-" + (param1 == 1 ? "alliance" : "horde")
@@ -11522,17 +11522,17 @@ Mapper.prototype = {
                         var D = I[B[E][0]];
                         if (D.start && D.end) {
                             F.addClass("icontiny");
-                            F.css("background-image", "url(" + g_staticUrl + "/images/wow/icons/tiny/quest_startend.gif)");
+                            F.css("background-image", "url(" + g_icon("tiny", "quest_startend") + ")");
                             F.css("padding-left", "20px")
                         } else {
                             if (D.start) {
                                 F.addClass("icontiny");
-                                F.css("background-image", "url(" + g_staticUrl + "/images/wow/icons/tiny/quest_start.gif)");
+                                F.css("background-image", "url(" + g_icon("tiny", "quest_start") + ")");
                                 F.css("padding-left", "14px")
                             } else {
                                 if (D.end) {
                                     F.addClass("icontiny");
-                                    F.css("background-image", "url(" + g_staticUrl + "/images/wow/icons/tiny/quest_end.gif)");
+                                    F.css("background-image", "url(" + g_icon("tiny", "quest_end") + ")");
                                     F.css("padding-left", "16px")
                                 }
                             }
@@ -12515,7 +12515,7 @@ var Markup = {
                 }
                 if (g_achievements[g] && g_achievements[g][e]) {
                     var c = g_achievements[g];
-                    return '<a href="' + d + wowheadUrl + "/achievement=" + g + '"' + (!b.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + c.icon.toLowerCase() + '.gif)"' : "") + Markup._addGlobalAttributes(b) + (a.length ? ' rel="' + a.join("&") + '"' : "") + ">" + Markup._safeHtml(c[e]) + "</a>"
+                    return '<a href="' + d + wowheadUrl + "/achievement=" + g + '"' + (!b.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", c.icon) + ')"' : "") + Markup._addGlobalAttributes(b) + (a.length ? ' rel="' + a.join("&") + '"' : "") + ">" + Markup._safeHtml(c[e]) + "</a>"
                 }
                 return '<a href="' + d + wowheadUrl + "/achievement=" + g + '"' + Markup._addGlobalAttributes(b) + (a.length ? ' rel="' + a.join("&") + '"' : "") + ">(" + LANG.types[10][0] + " #" + g + ")</a>"
             },
@@ -12640,7 +12640,7 @@ var Markup = {
                 var d = e[1];
                 if (g_classes[f] && g_classes[f][d]) {
                     var b = g_classes[f];
-                    return '<a href="' + c + wowheadUrl + "/class=" + f + '"' + (!a.icon ? ' class="icontiny c' + f + '" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + g_classes.getIcon(f) + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
+                    return '<a href="' + c + wowheadUrl + "/class=" + f + '"' + (!a.icon ? ' class="icontiny c' + f + '" style="background-image: url(' + g_icon("tiny", g_classes.getIcon(f)) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
                 }
                 return '<a href="' + c + wowheadUrl + "/class=" + f + '" class="c' + f + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[13][0] + " #" + f + ")</a>"
             },
@@ -12762,9 +12762,9 @@ var Markup = {
                 if (g_gatheredcurrencies[f] && g_gatheredcurrencies[f][c]) {
                     var d = g_gatheredcurrencies[f];
                     if (a.amount) {
-                        return '<a href="' + b + wowheadUrl + "/currency=" + f + '"' + (!a.icon ? ' class="icontinyr tip q1" onmouseover="$WH.Tooltip.showAtCursor(event, \'' + Markup._safeHtml(d[c]) + '\', 0, 0, \'q1\');" onmousemove="$WH.Tooltip.cursorUpdate(event)" onmouseout="$WH.Tooltip.hide()" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + d.icon[0].toLowerCase() + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + a.amount.split(":").join(" - ") + "</a>"
+                        return '<a href="' + b + wowheadUrl + "/currency=" + f + '"' + (!a.icon ? ' class="icontinyr tip q1" onmouseover="$WH.Tooltip.showAtCursor(event, \'' + Markup._safeHtml(d[c]) + '\', 0, 0, \'q1\');" onmousemove="$WH.Tooltip.cursorUpdate(event)" onmouseout="$WH.Tooltip.hide()" style="background-image: url(' + g_icon("tiny", d.icon[0]) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + a.amount.split(":").join(" - ") + "</a>"
                     } else {
-                        return '<a href="' + b + wowheadUrl + "/currency=" + f + '"' + (!a.icon ? ' class="icontiny q1" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + d.icon[0].toLowerCase() + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(d[c]) + "</a>"
+                        return '<a href="' + b + wowheadUrl + "/currency=" + f + '"' + (!a.icon ? ' class="icontiny q1" style="background-image: url(' + g_icon("tiny", d.icon[0]) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(d[c]) + "</a>"
                     }
                 }
                 return '<a href="' + b + "/currency=" + f + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[17][0] + " #" + f + ")</a>" + (a.amount > 0 ? " x" + a.amount : "")
@@ -13215,7 +13215,7 @@ var Markup = {
                         }
                         var e = "";
                         if (a.name) {
-                            e = g_staticUrl + "/images/wow/icons/tiny/" + a.name.toLowerCase() + ".gif"
+                            e = g_icon("tiny", a.name)
                         } else {
                             if (a.preset) {
                                 e = Markup.tags.icon.presets[a.preset]
@@ -13391,7 +13391,7 @@ var Markup = {
                         e += ' src="' + g_staticUrl + "/uploads/screenshots/" + (a.size ? a.size : "normal") + "/" + a.id + '.jpg"'
                     } else {
                         if (a.icon) {
-                            e += ' src="' + g_staticUrl + "/images/wow/icons/" + (a.size ? a.size : "large") + "/" + a.icon + '.jpg"'
+                            e += ' src="' + g_icon(a.size ? a.size : "large", a.icon) + '"'
                         } else {
                             if (a.blog) {
                                 if (g_blogimages[a.blog]) {
@@ -13508,7 +13508,7 @@ var Markup = {
                 var c = f[1];
                 if (g_items[g] && g_items[g][c]) {
                     var d = g_items[g];
-                    var e = "<a" + Markup._addGlobalAttributes(a) + ' href="' + b + wowheadUrl + "/item=" + g + '" class="q' + d.quality + (!a.icon ? ' icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + d.icon.toLowerCase() + ".gif)" : "") + '">';
+                    var e = "<a" + Markup._addGlobalAttributes(a) + ' href="' + b + wowheadUrl + "/item=" + g + '" class="q' + d.quality + (!a.icon ? ' icontiny" style="background-image: url(' + g_icon("tiny", d.icon) + ")" : "") + '">';
                     e += Markup._safeHtml(d[c]) + "</a>";
                     return e
                 }
@@ -14166,7 +14166,7 @@ var Markup = {
                 var b = e[0];
                 var c = e[1];
                 if (g_pet_families && g_pet_families[f] && g_pets && g_pets[f]) {
-                    var d = "<span" + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + g_pets[f]["icon"].toLowerCase() + ".gif)" : "") + '">';
+                    var d = "<span" + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", g_pets[f]["icon"]) + ")" : "") + '">';
                     d += '<a href="' + b + wowheadUrl + "/pet=" + f + '"' + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(g_pet_families[f]) + "</a></span>";
                     return d
                 }
@@ -14232,7 +14232,7 @@ var Markup = {
                 var d = e[1];
                 if (g_quests[f] && g_quests[f][d]) {
                     var b = g_quests[f];
-                    return '<a href="' + c + wowheadUrl + "/quest=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + (b.daily ? "quest_start_daily" : "quest_start") + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
+                    return '<a href="' + c + wowheadUrl + "/quest=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", (b.daily ? "quest_start_daily" : "quest_start")) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
                 }
                 return '<a href="' + c + wowheadUrl + "/quest=" + f + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[5][0] + " #" + f + ")</a>"
             },
@@ -14409,7 +14409,7 @@ var Markup = {
                 var e = f[1];
                 if (g_races[g] && g_races[g][e]) {
                     var d = g_races[g];
-                    return '<a href="' + c + wowheadUrl + "/race=" + g + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + g_races.getIcon(g, b) + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(d[e]) + "</a>"
+                    return '<a href="' + c + wowheadUrl + "/race=" + g + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", g_races.getIcon(g, b)) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(d[e]) + "</a>"
                 }
                 return '<a href="' + c + wowheadUrl + "/race=" + g + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[14][0] + " #" + g + ")</a>"
             },
@@ -14623,7 +14623,7 @@ var Markup = {
                 var d = e[1];
                 if (g_skills[f] && g_skills[f][d]) {
                     var b = g_skills[f];
-                    return '<a href="' + c + wowheadUrl + "/skill=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + g_skills.getIcon(f) + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
+                    return '<a href="' + c + wowheadUrl + "/skill=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", g_skills.getIcon(f)) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
                 }
                 return '<a href="' + c + wowheadUrl + "/skill=" + f + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[15][0] + " #" + f + ")</a>"
             },
@@ -14748,7 +14748,7 @@ var Markup = {
                 }
                 if (g_spells[g] && g_spells[g][e]) {
                     var c = g_spells[g];
-                    return '<a href="' + d + wowheadUrl + "/spell=" + g + '"' + (!b.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + c.icon.toLowerCase() + '.gif)"' : "") + (a.length ? ' rel="' + a.join("&") + '"' : "") + Markup._addGlobalAttributes(b) + ">" + Markup._safeHtml(c[e]) + "</a>"
+                    return '<a href="' + d + wowheadUrl + "/spell=" + g + '"' + (!b.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", c.icon) + ')"' : "") + (a.length ? ' rel="' + a.join("&") + '"' : "") + Markup._addGlobalAttributes(b) + ">" + Markup._safeHtml(c[e]) + "</a>"
                 }
                 return '<a href="' + d + wowheadUrl + "/spell=" + g + '"' + (a.length ? ' rel="' + a.join("&") + '"' : "") + ">(" + LANG.types[6][0] + " #" + g + ")</a>"
             },
@@ -14805,7 +14805,7 @@ var Markup = {
                 var d = e[1];
                 if (g_achievements[f] && g_achievements[f][d]) {
                     var b = g_achievements[f];
-                    return '<a href="' + c + wowheadUrl + "/achievement=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + b.icon.toLowerCase() + '.gif)"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
+                    return '<a href="' + c + wowheadUrl + "/achievement=" + f + '"' + (!a.icon ? ' class="icontiny" style="background-image: url(' + g_icon("tiny", b.icon) + ')"' : "") + Markup._addGlobalAttributes(a) + ">" + Markup._safeHtml(b[d]) + "</a>"
                 }
                 return '<a href="' + c + wowheadUrl + "/achievement=" + f + '"' + Markup._addGlobalAttributes(a) + ">(" + LANG.types[10][0] + " #" + f + ")</a>"
             },
@@ -16697,7 +16697,7 @@ var Menu = new function () {
             } else {
                 if (am.tinyIcon) {
                     an.addClass("tinyicon");
-                    an.css("background-image", "url(" + (am.tinyIcon.indexOf("/") != -1 ? am.tinyIcon : g_staticUrl + "/images/wow/icons/tiny/" + am.tinyIcon.toLowerCase() + ".gif") + ")")
+                    an.css("background-image", "url(" + (am.tinyIcon.indexOf("/") != -1 ? am.tinyIcon : g_icon("tiny", am.tinyIcon)) + ")")
                 } else {
                     if (am.icon) {
                         an.addClass("icon");
@@ -20977,7 +20977,7 @@ Tabs.prototype = {
                     if (e.icon) {
                         s = $WH.ce("span");
                         s.className = "icontiny";
-                        s.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + e.icon.toLowerCase() + ".gif)";
+                        s.style.backgroundImage = "url(" + g_icon("tiny", e.icon) + ")";
                         if (n) {
                             $WH.ae(r, s)
                         } else {
@@ -21009,7 +21009,7 @@ Tabs.prototype = {
                     if (e.icon) {
                         s = $WH.ce("span");
                         s.className = "icontiny";
-                        s.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/tiny/" + e.icon.toLowerCase() + ".gif)";
+                        s.style.backgroundImage = "url(" + g_icon("tiny", e.icon) + ")";
                         if (n) {
                             $WH.ae(r, s)
                         } else {
@@ -21662,7 +21662,7 @@ function g_getMoneyHtml(a, g, e, b, m) {
             var n = e[c][0];
             var f = e[c][1];
             var j = (g_items[n] && g_items[n].icon ? g_items[n].icon : "inv_misc_questionmark");
-            d += '<a href="' + wowheadUrl + '/item=' + n + '" class="moneyitem" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + j.toLowerCase() + '.gif)">' + f + "</a>"
+            d += '<a href="' + wowheadUrl + '/item=' + n + '" class="moneyitem" style="background-image: url(' + g_icon("tiny", j) + ')">' + f + "</a>"
         }
     }
     if (b != null) {
@@ -21678,7 +21678,7 @@ function g_getMoneyHtml(a, g, e, b, m) {
             if (g == 3 && j[0] == j[1]) {
                 g = 1
             }
-            d += '<a href="' + wowheadUrl + '/currency=' + l + '" class="icontinyr tip q1" onmouseover="Listview.funcBox.moneyCurrencyOver(' + l + ", " + f + ', event)" onmousemove="$WH.Tooltip.cursorUpdate(event)" onmouseout="$WH.Tooltip.hide()" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + j[(g == 3 ? 1 : g - 1)].toLowerCase() + '.gif)">' + (g == 3 ? '<span class="icontinyr" style="background-image: url(' + g_staticUrl + "/images/wow/icons/tiny/" + j[0].toLowerCase() + '.gif)">' : "") + f + (g == 3 ? "</span>" : "") + "</a>"
+            d += '<a href="' + wowheadUrl + '/currency=' + l + '" class="icontinyr tip q1" onmouseover="Listview.funcBox.moneyCurrencyOver(' + l + ", " + f + ', event)" onmousemove="$WH.Tooltip.cursorUpdate(event)" onmouseout="$WH.Tooltip.hide()" style="background-image: url(' + g_icon("tiny", j[(g == 3 ? 1 : g - 1)]) + ')">' + (g == 3 ? '<span class="icontinyr" style="background-image: url(' + g_icon("tiny", j[0]) + ')">' : "") + f + (g == 3 ? "</span>" : "") + "</a>"
         }
     }
     if (m > 0) {

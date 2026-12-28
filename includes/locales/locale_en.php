@@ -285,7 +285,7 @@ $WoW_Locale = array(
     'template_item_disenchantable' => 'Disenchantable&nbsp;([tooltip=tooltip_reqenchanting]%d[/tooltip])',
     'template_item_added_in_patch' => 'Added in patch',
     'template_item_cannot_be_disenchanted' => 'Cannot be disenchanted',
-    'template_item_faction_conversion' => 'This item will be converted to <a href="%s/item=%d" class="q%d icontiny" style="background-image: url(%s/images/wow/icons/tiny/%s.gif)">%s</a> if you transfer to <span class="icon-%s">%s</span>.',
+    'template_item_faction_conversion' => 'This item will be converted to <a href="%s/item=%d" class="q%d icontiny" style="background-image: url(%s?size=tiny&name=%s)">%s</a> if you transfer to <span class="icon-%s">%s</span>.',
     
     'template_item_filters_side_1' => 'Alliance',
     'template_item_filters_side_-1' => 'Alliance only',

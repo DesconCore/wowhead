@@ -32,6 +32,10 @@ var wowheadLocaleID = <?php echo WoW_Locale::GetLocaleID(); ?>;
 
 <script type="text/javascript">//<![CDATA[
 $.extend(window, {g_staticUrl: '<?php echo WoW::GetStaticUrl(); ?>', g_serverTime: new Date('<?php echo date('Y/m/d H:i:s'); ?>')});
+var g_iconUrl = '<?php echo WoW::GetIconUrl(); ?>';
+function g_icon(size, name) {
+    return g_iconUrl + '?size=' + encodeURIComponent(size) + '&name=' + encodeURIComponent(String(name).toLowerCase());
+}
 //]]></script>
 
 <?php

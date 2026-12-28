@@ -127,7 +127,7 @@ if($proto->faction >= FACTION_HORDE) {
     $current_faction = $proto->faction;
     $opposite_faction = $proto->faction == FACTION_ALLIANCE ? FACTION_HORDE : FACTION_ALLIANCE;
     $convert_item = WoW_Items::GetBasicItemInfo($proto->faction_convert);
-    echo sprintf(WoW_Locale::GetString('template_item_faction_conversion'), WoW::GetWoWPath(), $proto->faction_convert, $convert_item['quality'], WoW::GetStaticUrl(), $convert_item['icon'], (isset($convert_item['name_loc']) && $convert_item['name_loc'] != null) ? $convert_item['name_loc'] : $convert_item['name'], WoW_Locale::GetString('template_faction_string_' . $opposite_faction), WoW_Locale::GetString('faction_' . WoW_Locale::GetString('template_faction_string_' . $opposite_faction)));
+    echo sprintf(WoW_Locale::GetString('template_item_faction_conversion'), WoW::GetWoWPath(), $proto->faction_convert, $convert_item['quality'], WoW::GetIconUrl(), $convert_item['icon'], (isset($convert_item['name_loc']) && $convert_item['name_loc'] != null) ? $convert_item['name_loc'] : $convert_item['name'], WoW_Locale::GetString('template_faction_string_' . $opposite_faction), WoW_Locale::GetString('faction_' . WoW_Locale::GetString('template_faction_string_' . $opposite_faction)));
 }
 ?>
 <h2 class="clear">Related</h2>

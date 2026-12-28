@@ -282,7 +282,7 @@ $WoW_Locale = array(
     'template_item_disenchantable' => 'Распыляемый&nbsp;([tooltip=tooltip_reqenchanting]%d[/tooltip])',
     'template_item_added_in_patch' => 'Добавлено в обновлении',
     'template_item_cannot_be_disenchanted' => 'Нельзя распылить',
-    'template_item_faction_conversion' => 'Этот предмет превратится в <a href="%s/item=%d" class="q%d icontiny" style="background-image: url(%s/images/wow/icons/tiny/%s.gif)">%s</a>, если вы перейдете за <span class="icon-%s">%s</span>.',
+    'template_item_faction_conversion' => 'Этот предмет превратится в <a href="%s/item=%d" class="q%d icontiny" style="background-image: url(%s?size=tiny&name=%s)">%s</a>, если вы перейдете за <span class="icon-%s">%s</span>.',
     
     'template_item_filters_side_1' => 'Альянс',
     'template_item_filters_side_-1' => 'Альянс только',

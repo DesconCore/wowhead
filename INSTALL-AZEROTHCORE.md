@@ -124,9 +124,9 @@ Not expected yet:
   `wowhead_pets`, `wowhead_itemset`, `wowhead_rating`,
   `wowhead_instance_data`) are not in the old dump at all. That is a
   later step.
-- Item icons and zone maps are missing from this repository; the old
-  download links are dead. They are restored from another source in a
-  later step.
+- Zone maps are missing from this repository; the old download links
+  are dead. They are restored from another source in a later step.
+  Item icons are served from the sibling Armory install (section 8).
 
 ## 7. Database links
 
@@ -142,3 +142,28 @@ Items, an item, Database > NPCs, an NPC, Database > Quests, a quest
 and a search. Sections that were never finished in the original
 project (Classes, Races, Zones, ...) show a "not available yet" page
 instead of a broken link.
+
+## 8. Item icons
+
+The original `icons.7z` download is dead and the icon files are not in
+this repository, so item/spell/achievement icons used to show as empty
+black boxes. They are now served by `icon.php` in the site folder,
+which looks, in order, in:
+
+1. `static/images/wow/icons/<size>/` (the original layout, if the
+   files are ever restored there);
+2. the sibling Armory install's `wow-icons/_images/` folder, which
+   already carries every 3.3.5 icon. With `root/wowhead` next to
+   `root/Armory` this works with no configuration. If your Armory
+   folder has another name or place, set
+   `WoWConfig::$ArmoryIconsPath` in `includes/configs/WoWConfig.php`
+   (copy the line from `WoWConfig.php.default` if your config predates
+   it) to that `wow-icons/_images` folder, relative to the wowhead
+   folder or absolute;
+3. a `?` placeholder, so a missing icon never breaks the layout.
+   The special tiny icons that only existed in the dead download
+   (class/race/quest markers) show this placeholder for now.
+
+Test after updating: hard-refresh with Ctrl+F5, then open Database >
+Items. The bag icons in the list (and the icon on an item page) should
+show the real pictures instead of empty boxes.

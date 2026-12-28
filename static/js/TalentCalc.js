@@ -1095,7 +1095,7 @@ function TalentCalc() {
                 $WH.ae(bC, Q[bE]);
                 b5 = $WH.ce("div");
                 b5.className = "mastery-icon";
-                b5.style.backgroundImage = "url(" + g_staticUrl + "/images/wow/icons/large/" + b4[bE].icon.toLowerCase() + ".jpg)";
+                b5.style.backgroundImage = "url(" + g_icon("large", b4[bE].icon) + ")";
                 $WH.ae(b5, $WH.ce("ins"));
                 $WH.ae(bC, b5);
                 if ($WH.Browser.ie) {
