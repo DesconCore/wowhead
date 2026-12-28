@@ -208,7 +208,11 @@ if(is_array($items)) {
     $items_count_current = count($items);
     $current = 1;
     foreach($items as $item) {
-        $js_names_data .= sprintf('_[%d]={name_%s:\'%s\',quality:%d,icon:\'%s\'};', $item['entry'], WoW_Locale::GetLocale(LOCALE_SPLIT), str_replace("'", "\'", $item['name']), $item['quality'], $item['icon']);
+        // The name value is already localized; the key stays
+        // name_enus because that is what the listview code looks up
+        // (Locale.getName() in global.js). Emitting name_ruru in
+        // Russian left every item name blank in the list.
+        $js_names_data .= sprintf('_[%d]={name_enus:\'%s\',quality:%d,icon:\'%s\'};', $item['entry'], str_replace("'", "\'", $item['name']), $item['quality'], $item['icon']);
         $data_count = count($item['js_data']);
         $i = 1;
         $current_item = '';

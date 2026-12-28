@@ -24,8 +24,29 @@ Class WoW_Locale {
     private static $locale_holder = null;
     
     public static function SetLocale($locale_name, $locale_id, $load_locale = true) {
-        self::$locale_name = self::GetAppropriateLocaleNameForLocale($locale_name);
-        self::$locale_id = $locale_id;
+        // Only English and Russian ship with this project: they are the
+        // only locales with a PHP string file (includes/locales/), a
+        // JavaScript/CSS locale (static/js|css/locale_*.js|css) and
+        // data files (data/*-0.js, data/*-8.js). The language menu
+        // used to offer French, German and Spanish too; picking one
+        // stored it in a year-long cookie, every page then asked for
+        // locale_frfr.js / locale_dede.js / locale_eses.js (404, so
+        // LANG was undefined and the whole interface broke) and for
+        // data/zones-2.js style files that do not exist either.
+        // Anything that is not a supported locale - an old cookie, a
+        // ?locale=fr link, a stale config default - falls back to
+        // English here, and the cookie written below replaces the bad
+        // one, so an install already stuck in a broken language heals
+        // itself on the next page load.
+        $name = self::GetAppropriateLocaleNameForLocale($locale_name);
+        if(($name === 'en' && (int) $locale_id === LOCALE_EN)
+            || ($name === 'ru' && (int) $locale_id === LOCALE_RU)) {
+            self::$locale_name = $name;
+            self::$locale_id = (int) $locale_id;
+        } else {
+            self::$locale_name = 'en';
+            self::$locale_id = LOCALE_EN;
+        }
         if($load_locale) {
             self::LoadLocale();
         }
@@ -73,10 +94,21 @@ Class WoW_Locale {
         if(self::$locale_name == null || self::$locale_id == -1) {
             return false;
         }
-        if(!@include(WOW_DIRECTORY . '/includes/locales/locale_' . self::$locale_name . '.php')) {
-            @include(WOW_DIRECTORY . '/includes/locales/locale_' . WoWConfig::$DefaultLocale . '.php');
+        // English first, then the selected locale on top of it: keys
+        // a translation is missing (the Russian file has no
+        // armor_cloth/leather/mail/plate) fall back to English instead
+        // of showing the raw key on the page.
+        $WoW_Locale = array();
+        @include(WOW_DIRECTORY . '/includes/locales/locale_en.php');
+        $english = isset($WoW_Locale) && is_array($WoW_Locale) ? $WoW_Locale : array();
+        if(self::$locale_name !== 'en') {
+            $WoW_Locale = array();
+            if(@include(WOW_DIRECTORY . '/includes/locales/locale_' . self::$locale_name . '.php')
+                && isset($WoW_Locale) && is_array($WoW_Locale)) {
+                $english = array_merge($english, $WoW_Locale);
+            }
         }
-        self::$locale_holder = $WoW_Locale;
+        self::$locale_holder = $english;
         return true;
     }
     
@@ -105,7 +137,9 @@ Class WoW_Locale {
     }
     
     public static function GetMenuString() {
-        return self::$menu_holder;
+        // There is no separate menu string holder; the old code read
+        // an undeclared property here.
+        return null;
     }
     
     public static function IsLocale($locale_str, $locale_id) {

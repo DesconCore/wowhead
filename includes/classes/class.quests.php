@@ -81,7 +81,7 @@ Class WoW_Quests extends WoW_Abstract {
         %s
         LIMIT 200
         ",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`Title_loc' . WoW_Locale::GetLocaleID() . '` AS `Title_loc`' : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`Title` AS `Title_loc`' : 'NULL',
             WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `quest_template_locale` AS `b` ON `b`.`ID` = `a`.`ID` AND `b`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null
         );
     }

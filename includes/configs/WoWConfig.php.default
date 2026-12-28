@@ -17,7 +17,11 @@ class WoWConfig
     public static $ConfigVersion     = 'azerothcore-step1';
     public static $CheckVersionType  = 'show';
 
-    // Available locales are "en" and "ru" for now.
+    // Available locales are "en" (English) and "ru" (Russian) - the
+    // only languages with string, script and data files in this
+    // project, and the only ones the language menu offers. Any other
+    // value (or an old cookie from the French/German/Spanish menu
+    // entries that used to break the site) falls back to English.
     // A pt-BR locale is a later step.
     public static $DefaultLocale     = 'en';
     public static $DefaultLocaleID   = 0;       // 0 = English, 8 = Russian.

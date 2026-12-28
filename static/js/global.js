@@ -11037,6 +11037,14 @@ var LOCALE_ESES = 6;
 var LOCALE_RURU = 8;
 var Locale = {
     current: {},
+    // Only English and Russian exist in this project (string files,
+    // locale_*.js/css and data/*-<id>.js). French, German and Spanish
+    // used to be offered here; picking one stored it in a cookie and
+    // every page then loaded a locale script that does not exist, so
+    // LANG was undefined and the whole interface broke. The Russian
+    // key is 8, matching the PHP locale id (LOCALE_RU) and the
+    // Locale.set(8) the page template emits - it used to be 7, so
+    // switching to Russian never actually set the JS locale.
     locales: {
         0: {
             id: LOCALE_ENUS,
@@ -11044,25 +11052,7 @@ var Locale = {
             domain: "locale=en",
             description: "English"
         },
-        2: {
-            id: LOCALE_FRFR,
-            name: "frfr",
-            domain: "locale=fr",
-            description: "Fran" + String.fromCharCode(231) + "ais"
-        },
-        3: {
-            id: LOCALE_DEDE,
-            name: "dede",
-            domain: "locale=de",
-            description: "Deutsch"
-        },
-        6: {
-            id: LOCALE_ESES,
-            name: "eses",
-            domain: "locale=es",
-            description: "Espa" + String.fromCharCode(241) + "ol"
-        },
-        7: {
+        8: {
             id: LOCALE_RURU,
             name: "ruru",
             domain: "locale=ru",
@@ -11087,8 +11077,12 @@ var Locale = {
         return Locale.current.id
     },
     getName: function () {
-        var a = Locale.getId();
-        return Locale.locales[a].name
+        // Server-side name data (g_items, g_achievements, ...) is
+        // always keyed name_enus, with the value already in the
+        // selected language, and the local map folder is enus too.
+        // Returning "ruru" here made every name lookup miss in
+        // Russian. The real locale is Locale.getId().
+        return "enus"
     },
     get: function () {
         var a = Locale.getId();
@@ -18277,24 +18271,29 @@ var PageTemplate = new function () {
             })
         }
         function w() {
-            var H = "http://";
-            var K = currentPage;
-            var G = Locale.getId();
             var J = [];
             var I;
+            // currentPage has no scheme (host + path) and may already
+            // carry a locale parameter; drop the old one so switching
+            // back and forth does not stack &locale=..&locale=...
+            var page = currentPage.replace(/([?&])locale=[^&]*&?/g, "$1").replace(/[?&]$/, "");
+            var scheme = (window.location.protocol == "https:" ? "https://" : "http://");
             $.each(Locale.getAllByName(), function (L, N) {
-                if (currentPage.indexOf("?") > 0) {
-                    var M = [N.id, N.description, "http://" + currentPage + "&" + N.domain];
-                }
-                else {
-                    var M = [N.id, N.description, "http://" + currentPage + "?" + N.domain];
-                }
+                var M = [N.id, N.description, scheme + page + (page.indexOf("?") > 0 ? "&" : "?") + N.domain];
                 if (N.id == wowheadLocaleID) {
                     M.checked = true;
                     I = N
                 }
                 J.push(M)
             });
+            if (!I) {
+                // Unknown/unsupported current locale: show English
+                // instead of throwing on I.description in D() below,
+                // which killed the whole header script.
+                I = {
+                    description: J[0][1]
+                }
+            }
             D($("#toplinks-language"), J, I);
             $(document).ready(function () {
                 D($("#footer-links-language"), J, I)
@@ -21586,7 +21585,7 @@ function g_createCaptcha(g, f) {
             2: "fr",
             3: "de",
             6: "es",
-            7: "ru"
+            8: "ru"
         };
         Recaptcha.create("6Lf127oSAAAAAJ4QhB9VuZPCEyt7jA1xLd2TFEjh", g, {
             theme: "blackglass",

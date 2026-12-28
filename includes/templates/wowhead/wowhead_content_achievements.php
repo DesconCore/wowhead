@@ -36,12 +36,14 @@ if(is_array($achievements)) {
     $current = 1;
     $achievements_count_current = count($achievements);
     foreach($achievements as $achievement) {
-        $js_icons_data .= sprintf('_[%d]={name_%s:\'%s\',icon:\'%s\'};', $achievement['id'], WoW_Locale::GetLocale(LOCALE_SPLIT), str_replace("'", "\'", $achievement['name']), str_replace("'", "\'", $achievement['icon']));
+        // Same name_enus key rule as the items list: the value is
+        // localized, the key is what the listview looks up.
+        $js_icons_data .= sprintf('_[%d]={name_enus:\'%s\',icon:\'%s\'};', $achievement['id'], str_replace("'", "\'", $achievement['name']), str_replace("'", "\'", $achievement['icon']));
         if(isset($achievement['itemReward']) && is_array($achievement['itemReward'])) {
-            $js_items_data .= sprintf('_[%d]={name_%s:\'%\',quality:%d,icon:\'%s\'};', $achievement['itemReward']['id'], WoW_Locale::GetLocale(LOCALE_SPLIT), $achievement['itemReward']['quality'], $achievement['itemReward']['icon']);
+            $js_items_data .= sprintf('_[%d]={name_enus:\'%\',quality:%d,icon:\'%s\'};', $achievement['itemReward']['id'], $achievement['itemReward']['quality'], $achievement['itemReward']['icon']);
         }
         if(is_array($achievement['titleReward'])) {
-            $js_titles_data .= sprintf('_[%d]={name_%s:\'%\'};', $achievement['titleReward']['id'], WoW_Locale::GetLocale(LOCALE_SPLIT), $achievement['titleReward']['name']);
+            $js_titles_data .= sprintf('_[%d]={name_enus:\'%\'};', $achievement['titleReward']['id'], $achievement['titleReward']['name']);
         }
         $js_listview_data .= sprintf('{"category":%d,"description":"%s","id":%d,"name":"%s","parentcat":%d,"points":%d,"side":%d,"type":%d}',
         $achievement['categoryId'], str_replace('"', '\"', $achievement['desc']), $achievement['id'], str_replace('"', '\"', $achievement['name']), $achievement['parentCategory'], $achievement['points'], $achievement['side'], $achievement['type']);

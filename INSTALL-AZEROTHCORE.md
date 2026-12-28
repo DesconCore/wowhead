@@ -228,3 +228,40 @@ pet/title/event/skill/currency/zone links are not intercepted by
 the tooltip script (they simply navigate), the 3D model viewer
 still needs the old Java applet, and jQuery/recaptcha still load
 from Google in the page header.
+
+## 11. Languages
+
+The site has two languages: **English** and **Russian**. Those are
+the only ones with string files (`includes/locales/locale_en.php`,
+`locale_ru.php`), script/style locales (`static/js/locale_enus.js`,
+`locale_ruru.js`) and data files (`data/zones-0.js`, `zones-8.js`,
+and friends).
+
+The language menu used to also offer French, German and Spanish.
+Picking one stored it in a year-long cookie, and from then on every
+page asked for `locale_frfr.js` / `locale_dede.js` /
+`locale_eses.js` and `data/zones-2.js` style files that do not
+exist - the interface script died (`LANG` undefined) and the whole
+site looked broken, with no way back through the menu. The menu now
+only offers English and Russian, and an unsupported language from an
+old cookie, a `?locale=fr` link or a stale config default falls
+back to English and overwrites the cookie, so an install already
+stuck in a broken language heals itself on the next page load. No
+cookie clearing needed.
+
+Switching to Russian also had its own bugs, fixed at the same time:
+the JavaScript locale id for Russian was 7 while PHP uses 8, so the
+page never actually set the JS locale; the items and achievements
+lists keyed names `name_ruru` while the listview looks up
+`name_enus` (the value is localized either way), leaving names
+blank; the quests list selected a leftover MaNGOS column
+(`Title_loc8`) instead of `quest_template_locale.Title`; and a few
+strings missing from the Russian file (armor types) showed their raw
+key instead of falling back to English.
+
+Test after updating: hard-refresh with Ctrl+F5. If the site was
+broken by a language switch, it should open in English again by
+itself. Then use the language menu (top right, and in the footer) to
+switch to Russian and back to English, opening Database > Items,
+Quests and Achievements in both - menus, names and lists should work
+in each, with no blank names.
