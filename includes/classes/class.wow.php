@@ -24,7 +24,7 @@ Class WoW {
     private static $m_action = null;
     private static $m_pageId = null;
     
-    public function SelfTests() {
+    public static function SelfTests() {
         // Core checks
         $errorMessage = null;
         // Database revision check
@@ -724,12 +724,12 @@ Class WoW {
         }
     }
     
-    public function RedirectTo($page = '') {
+    public static function RedirectTo($page = '') {
         header('Location: ' . WoW::GetWoWPath() . '/' . $page);
         exit;
     }
     
-    public function GetRandomPage($redirect = true) {
+    public static function GetRandomPage($redirect = true) {
         $available_categories = array(
             array(
                 'page' => 'item',

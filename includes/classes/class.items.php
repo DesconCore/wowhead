@@ -1233,7 +1233,7 @@ Class WoW_Items extends WoW_Abstract {
         return self::$m_item_source['achievementsCriteria'];
     }
     
-    public function GetVendorsSource($rebuild = false) {
+    public static function GetVendorsSource($rebuild = false) {
         if(!self::$m_item) {
             return false;
         }
