@@ -58,15 +58,25 @@ Class WoW_Search extends WoW_Abstract {
             self::$m_results['items'] = array();
         }
         // Find item IDs
-        $items = DB::World()->select("
-        SELECT
-        `a`.`entry`
-        FROM `%s` AS `a`
-        WHERE %s LIKE '%s' LIMIT 200",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'locales_item' : 'item_template',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`a`.`name_loc' . WoW_Locale::GetLocaleID() . '`' : '`a`.`name`',
-            '%' . self::$m_query . '%'
-        );
+        if(WoW_Locale::GetLocaleID() != LOCALE_EN) {
+            $items = DB::World()->select("
+            SELECT
+            `a`.`ID` AS `entry`
+            FROM `item_template_locale` AS `a`
+            WHERE `a`.`locale` = '%s' AND `a`.`Name` LIKE '%s' LIMIT 200",
+                WoW_Locale::GetAzerothCoreLocale(),
+                '%' . self::$m_query . '%'
+            );
+        }
+        else {
+            $items = DB::World()->select("
+            SELECT
+            `a`.`entry`
+            FROM `item_template` AS `a`
+            WHERE `a`.`name` LIKE '%s' LIMIT 200",
+                '%' . self::$m_query . '%'
+            );
+        }
         if(!$items) {
             return;
         }

@@ -99,11 +99,11 @@ Class WoW_NPCs extends WoW_Abstract {
         %s
         ORDER BY `a`.`rank` DESC
         LIMIT 200",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`d`.`name_loc%d` AS `name_loc`, `d`.`subname_loc%d` AS `subname`', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_creature` AS `d` ON `d`.`entry` = `a`.`entry`' : null,
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`d`.`name_loc' . WoW_Locale::GetLocaleID() . '`' : '`a`.`name`',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`d`.`Name` AS `name_loc`, `d`.`Title` AS `subname`', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `creature_template_locale` AS `d` ON `d`.`entry` = `a`.`entry` AND `d`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`d`.`Name`' : '`a`.`name`',
             '%(%',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`d`.`name_loc' . WoW_Locale::GetLocaleID() . '`' : '`a`.`name`',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`d`.`Name`' : '`a`.`name`',
             '%[%',
             self::$m_npc_classification > 0 ? 'AND `a`.`type` = ' . self::$m_npc_classification : null,
             $filter != null ? $filter : null
@@ -120,12 +120,19 @@ Class WoW_NPCs extends WoW_Abstract {
         self::$m_npc = DB::World()->selectRow("
         SELECT
         `a`.*,
+        ROUND((CASE `a`.`exp` WHEN 1 THEN `h`.`basehp1` WHEN 2 THEN `h`.`basehp2` ELSE `h`.`basehp0` END) * `a`.`HealthModifier`) AS `minhealth`,
+        ROUND((CASE `a`.`exp` WHEN 1 THEN `h`.`basehp1` WHEN 2 THEN `h`.`basehp2` ELSE `h`.`basehp0` END) * `a`.`HealthModifier`) AS `maxhealth`,
+        (SELECT `CreatureDisplayID` FROM `creature_template_model` WHERE `CreatureID` = `a`.`entry` AND `Idx` = 0 LIMIT 1) AS `modelid_1`,
+        (SELECT `CreatureDisplayID` FROM `creature_template_model` WHERE `CreatureID` = `a`.`entry` AND `Idx` = 1 LIMIT 1) AS `modelid_2`,
+        (SELECT `CreatureDisplayID` FROM `creature_template_model` WHERE `CreatureID` = `a`.`entry` AND `Idx` = 2 LIMIT 1) AS `modelid_3`,
+        (SELECT `CreatureDisplayID` FROM `creature_template_model` WHERE `CreatureID` = `a`.`entry` AND `Idx` = 3 LIMIT 1) AS `modelid_4`,
         %s
         FROM `creature_template` AS `a`
+        LEFT JOIN `creature_classlevelstats` AS `h` ON `h`.`level` = `a`.`maxlevel` AND `h`.`class` = `a`.`unit_class`
         %s
         WHERE `a`.`entry` = %d",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`name_loc' . WoW_Locale::GetLocaleID() . '` AS `name_loc`, `b`.`subname_loc' . WoW_Locale::GetLocaleID() . '` AS `subname_loc`' : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_creature` AS `b` ON `b`.`entry` = `a`.`entry`' : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`Name` AS `name_loc`, `b`.`Title` AS `subname_loc`' : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `creature_template_locale` AS `b` ON `b`.`entry` = `a`.`entry` AND `b`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
             self::GetID()
         );
         if(!self::$m_npc) {
@@ -239,13 +246,13 @@ Class WoW_NPCs extends WoW_Abstract {
         FROM `creature_template` AS `a`
         %s
         WHERE
-        (`a`.`modelid_1` IN (%s) OR `a`.`modelid_2` IN (%s) OR `a`.`modelid_3` IN (%s) OR `a`.`modelid_4` IN (%s))
+        `a`.`entry` IN (SELECT `CreatureID` FROM `creature_template_model` WHERE `CreatureDisplayID` IN (%s))
         AND
         `a`.`entry` NOT IN (%s)
         LIMIT 200",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`name_loc' . WoW_Locale::GetLocaleID() . '` AS `name_loc`' : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_creature` AS `b` ON `b`.`entry` = `a`.`entry`' : null,
-            $modelId, $modelId, $modelId, $modelId,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`Name` AS `name_loc`' : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `creature_template_locale` AS `b` ON `b`.`entry` = `a`.`entry` AND `b`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
+            $modelId,
             $entry
         );
         if(!$creatures) {
@@ -287,16 +294,14 @@ Class WoW_NPCs extends WoW_Abstract {
     }
     
     public static function GetNpcSpells($entry) {
-        $cr_spells = DB::World()->select("SELECT `spell1`, `spell2`, `spell3`, `spell4` FROM `creature_template` WHERE `entry` IN (%s)", $entry);
+        $cr_spells = DB::World()->select("SELECT `Spell` FROM `creature_template_spell` WHERE `CreatureID` IN (%s)", $entry);
         if(!$cr_spells) {
             return false;
         }
         $spell_id = array();
         foreach($cr_spells as $spell) {
-            for($i = 1; $i < 5; ++$i) {
-                if($spell['spell' . $i] > 0) {
-                    $spell_id[] = $spell['spell' . $i];
-                }
+            if($spell['Spell'] > 0) {
+                $spell_id[] = $spell['Spell'];
             }
         }
         if(count($spell_id) == 0) {
@@ -370,8 +375,8 @@ Class WoW_NPCs extends WoW_Abstract {
         %s
         WHERE `a`.`entry` IN (%s)
         LIMIT 200",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`x`.`name_loc' . WoW_Locale::GetLocaleID() . '` AS `name_loc`' : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_item` AS `x` ON `x`.`entry` = `a`.`item`' : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`x`.`Name` AS `name_loc`' : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `item_template_locale` AS `x` ON `x`.`ID` = `a`.`item` AND `x`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
             $entry
         );
         if(!$loot) {
@@ -400,10 +405,10 @@ Class WoW_NPCs extends WoW_Abstract {
                 $data = DB::World()->selectRow("
                 SELECT
                 a.name,
-                b.name_loc%d AS name_loc
+                b.Name AS name_loc
                 FROM creature_template AS a
-                LEFT JOIN locales_creature AS b ON b.entry = a.entry
-                WHERE a.entry = %d", WoW_Locale::GetLocaleID(), $entry);
+                LEFT JOIN creature_template_locale AS b ON b.entry = a.entry AND b.locale = '%s'
+                WHERE a.entry = %d", WoW_Locale::GetAzerothCoreLocale(), $entry);
                 if(!$data) {
                     return DB::World()->selectCell("SELECT name FROM creature_template WHERE entry = %d", $entry);
                 }

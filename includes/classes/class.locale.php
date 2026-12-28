@@ -56,6 +56,19 @@ Class WoW_Locale {
         return self::$locale_id;
     }
     
+    // AzerothCore *_locale tables store the locale as a string
+    // (enUS, deDE, esES, frFR, ruRU, ptBR, ...), not as the old
+    // MaNGOS numeric name_loc<N> column suffix.
+    public static function GetAzerothCoreLocale() {
+        switch(self::$locale_id) {
+            case LOCALE_DE: return 'deDE';
+            case LOCALE_ES: return 'esES';
+            case LOCALE_FR: return 'frFR';
+            case LOCALE_RU: return 'ruRU';
+            default: return 'enUS';
+        }
+    }
+    
     public static function LoadLocale() {
         if(self::$locale_name == null || self::$locale_id == -1) {
             return false;

@@ -67,7 +67,7 @@ Class WoW_Items extends WoW_Abstract {
                     // Name
                     case 'na':
                         if(WoW_Locale::GetLocaleID() > 0) {
-                            $filter_string .= sprintf(" {COND} ((`b`.`name_loc%d` LIKE '%s') OR (`a`.`name` LIKE '%s'))", WoW_Locale::GetLocaleID(), '%' . $filter['values'][0] . '%', '%' . $filter['values'][0] . '%');
+                            $filter_string .= sprintf(" {COND} ((`b`.`Name` LIKE '%s') OR (`a`.`name` LIKE '%s'))", '%' . $filter['values'][0] . '%', '%' . $filter['values'][0] . '%');
                         }
                         else {
                             $filter_string .= sprintf("' {COND} `a`.`name` LIKE '%s'", '%' . $filter['values'][0] . '%');
@@ -171,7 +171,7 @@ Class WoW_Items extends WoW_Abstract {
         `a`.`displayid`,
         `a`.`Quality` AS `quality`,
         `a`.`Flags`,
-        `a`.`%s` AS `FlagsExtra`,
+        `a`.`FlagsExtra` AS `FlagsExtra`,
         `a`.`BuyPrice`,
         `a`.`SellPrice`,
         `a`.`InventoryType`,
@@ -195,12 +195,13 @@ Class WoW_Items extends WoW_Abstract {
         %s
         `c`.`icon`
         FROM `item_template` AS `a`
-        LEFT JOIN `locales_item` AS `b` ON `b`.`entry` = `a`.`entry`
+        LEFT JOIN `item_template_locale` AS `b` ON `b`.`ID` = `a`.`entry` AND `b`.`locale` = '%s'
         LEFT JOIN `DBPREFIX_icons` AS `c` ON `c`.`displayid` = `a`.`displayid`
         %s
         ORDER BY `ItemLevel` DESC
-        LIMIT 200", 'Flags2',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`b`.`name_loc%d` AS `name_loc`,', WoW_Locale::GetLocaleID()) : null,
+        LIMIT 200",
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`b`.`Name` AS `name_loc`,' : null,
+            WoW_Locale::GetAzerothCoreLocale(),
             $filter != null ? 'WHERE ' . $filter : null
         );
         if(!self::$m_items) {
@@ -739,7 +740,7 @@ Class WoW_Items extends WoW_Abstract {
         `a`.`subclass`,
         `a`.`displayid`,
         `a`.`Flags`,
-        `a`.`Flags2`,
+        `a`.`FlagsExtra` AS `Flags2`,
         `a`.`armor`,
         `a`.`InventoryType` AS `slotbak`,
         `a`.`AllowableClass`,
@@ -752,8 +753,8 @@ Class WoW_Items extends WoW_Abstract {
         LEFT JOIN `DBPREFIX_icons` AS `b` ON `b`.`displayid` = `a`.`displayid`
         %s
         WHERE `a`.`entry` IN (%s)",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`c`.`name_loc' . WoW_Locale::GetLocaleID() . '` AS `name_loc`' : 'NULL', 
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_item` AS `c` ON `c`.`entry` = `a`.`entry`' : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? '`c`.`Name` AS `name_loc`' : 'NULL', 
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `item_template_locale` AS `c` ON `c`.`ID` = `a`.`entry` AND `c`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
             $entry
         );
         ///$items = array();
@@ -818,8 +819,8 @@ Class WoW_Items extends WoW_Abstract {
             LEFT JOIN `DBPREFIX_icons` AS `b` ON `b`.`displayid` = `a`.`displayid`
             %s
             WHERE `a`.`entry` IN (%s)", 
-                WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`name_loc%d` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL', 
-                WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_item` AS `c` ON `c`.`entry` = `a`.`entry`' : null,
+                WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`Name` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL', 
+                WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `item_template_locale` AS `c` ON `c`.`ID` = `a`.`entry` AND `c`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
                 $entry
             );
             foreach($data as &$item) {
@@ -846,8 +847,8 @@ Class WoW_Items extends WoW_Abstract {
             LEFT JOIN `DBPREFIX_icons` AS `b` ON `b`.`displayid` = `a`.`displayid`
             %s
             WHERE `a`.`entry` = %d", 
-                WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`name_loc%d` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL', 
-                WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_item` AS `c` ON `c`.`entry` = `a`.`entry`' : null,
+                WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`Name` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL', 
+                WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `item_template_locale` AS `c` ON `c`.`ID` = `a`.`entry` AND `c`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
                 $entry
             );
             if(isset($data['name_loc']) && $data['name_loc'] != null) {
@@ -880,8 +881,8 @@ Class WoW_Items extends WoW_Abstract {
         `b`.`subname`,
         `b`.`minlevel`,
         `b`.`maxlevel`,
-        `b`.`faction_A`,
-        `b`.`faction_H`,
+        `b`.`faction` AS `faction_A`,
+        `b`.`faction` AS `faction_H`,
         `b`.`rank`,
         `b`.`type`,
         `c`.`guid`,
@@ -894,8 +895,8 @@ Class WoW_Items extends WoW_Abstract {
         LEFT JOIN `creature` AS `c` ON `c`.`id` = `a`.`entry`
         %s
         WHERE `a`.`item` = %d LIMIT 200",
-        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`d`.`name_loc%d` AS `name_loc`, `d`.`subname_loc%d` AS `subname_loc` ', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
-        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `locales_creature` AS `d` ON `d`.`entry` = `a`.`entry`') : null,
+        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`d`.`Name` AS `name_loc`, `d`.`Title` AS `subname_loc` ', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
+        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `creature_template_locale` AS `d` ON `d`.`entry` = `a`.`entry` AND `d`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'') : null,
         self::$m_item->entry);
         if(!$drop_creatures) {
             return false;
@@ -926,15 +927,15 @@ Class WoW_Items extends WoW_Abstract {
                     `a`.`difficulty_entry_1`,
                     `a`.`difficulty_entry_2`,
                     `a`.`difficulty_entry_3`,
-                    `b`.`name_loc%d` AS `name`, 
-                    `b`.`subname_loc%d` AS `subname`,
+                    `b`.`Name` AS `name`, 
+                    `b`.`Title` AS `subname`,
                     `c`.`map`,
                     `c`.`position_x` AS `pos_x`,
                     `c`.`position_y` AS `pos_y`
                     FROM `creature_template` AS `a`
-                    LEFT JOIN `locales_creature` AS `b` ON `b`.`entry` = `a`.`entry`
+                    LEFT JOIN `creature_template_locale` AS `b` ON `b`.`entry` = `a`.`entry` AND `b`.`locale` = '%s'
                     LEFT JOIN `creature` AS `c` ON `c`.`id` = `a`.`entry`
-                    WHERE `a`.`entry` = %d", WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID(), $kc_entry);
+                    WHERE `a`.`entry` = %d", WoW_Locale::GetAzerothCoreLocale(), $kc_entry);
                 }
                 if(!$name_info) {
                     $name_info = DB::World()->selectRow("
@@ -1070,78 +1071,78 @@ Class WoW_Items extends WoW_Abstract {
         if(isset(self::$m_item_source['questReward']) && is_array(self::$m_item_source['questReward']) && !$rebuild) {
             return self::$m_item_source['questReward'];
         }
-        $quest_reward_count = DB::World()->selectCell("SELECT COUNT(*) FROM `quest_template` WHERE `RewChoiceItemId1` = %d OR `RewChoiceItemId2` = %d OR `RewChoiceItemId3` = %d OR `RewChoiceItemId4` = %d OR `RewChoiceItemId5` = %d OR `RewChoiceItemId6` = %d OR `RewItemId1` = %d OR `RewItemId2` = %d OR `RewItemId3` = %d OR `RewItemId4` = %d", self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry);
+        $quest_reward_count = DB::World()->selectCell("SELECT COUNT(*) FROM `quest_template` WHERE `RewardChoiceItemID1` = %d OR `RewardChoiceItemID2` = %d OR `RewardChoiceItemID3` = %d OR `RewardChoiceItemID4` = %d OR `RewardChoiceItemID5` = %d OR `RewardChoiceItemID6` = %d OR `RewardItem1` = %d OR `RewardItem2` = %d OR `RewardItem3` = %d OR `RewardItem4` = %d", self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry);
         if($quest_reward_count == 0) {
             return false;
         }
         $quest_reward = DB::World()->select("
         SELECT
-        `a`.`entry`,
+        `a`.`ID` AS `entry`,
         `a`.`MinLevel`,
         `a`.`QuestLevel`,
-        `a`.`Title`,
-        `a`.`RewChoiceItemId1`,
-        `a`.`RewChoiceItemId2`,
-        `a`.`RewChoiceItemId3`,
-        `a`.`RewChoiceItemId4`,
-        `a`.`RewChoiceItemId5`,
-        `a`.`RewChoiceItemId6`,
-        `a`.`RewChoiceItemCount1`,
-        `a`.`RewChoiceItemCount2`,
-        `a`.`RewChoiceItemCount3`,
-        `a`.`RewChoiceItemCount4`,
-        `a`.`RewChoiceItemCount5`,
-        `a`.`RewChoiceItemCount6`,
-        `a`.`RewItemId1`,
-        `a`.`RewItemId2`,
-        `a`.`RewItemId3`,
-        `a`.`RewItemId4`,
-        `a`.`RewItemCount1`,
-        `a`.`RewItemCount2`,
-        `a`.`RewItemCount3`,
-        `a`.`RewItemCount4`,
-        `a`.`RewRepFaction1`,
-        `a`.`RewRepFaction2`,
-        `a`.`RewRepFaction3`,
-        `a`.`RewRepFaction4`,
-        `a`.`RewRepFaction5`,
-        `a`.`RewRepValueId1`,
-        `a`.`RewRepValueId2`,
-        `a`.`RewRepValueId3`,
-        `a`.`RewRepValueId4`,
-        `a`.`RewRepValueId5`,
-        `a`.`RewRepValue1`,
-        `a`.`RewRepValue2`,
-        `a`.`RewRepValue3`,
-        `a`.`RewRepValue4`,
-        `a`.`RewRepValue5`,
-        `a`.`RewOrReqMoney`,
+        `a`.`LogTitle` AS `Title`,
+        `a`.`RewardChoiceItemID1` AS `RewardChoiceItemID1`,
+        `a`.`RewardChoiceItemID2` AS `RewardChoiceItemID2`,
+        `a`.`RewardChoiceItemID3` AS `RewardChoiceItemID3`,
+        `a`.`RewardChoiceItemID4` AS `RewardChoiceItemID4`,
+        `a`.`RewardChoiceItemID5` AS `RewardChoiceItemID5`,
+        `a`.`RewardChoiceItemID6` AS `RewardChoiceItemID6`,
+        `a`.`RewardChoiceItemQuantity1` AS `RewChoiceItemCount1`,
+        `a`.`RewardChoiceItemQuantity2` AS `RewChoiceItemCount2`,
+        `a`.`RewardChoiceItemQuantity3` AS `RewChoiceItemCount3`,
+        `a`.`RewardChoiceItemQuantity4` AS `RewChoiceItemCount4`,
+        `a`.`RewardChoiceItemQuantity5` AS `RewChoiceItemCount5`,
+        `a`.`RewardChoiceItemQuantity6` AS `RewChoiceItemCount6`,
+        `a`.`RewardItem1` AS `RewardItem1`,
+        `a`.`RewardItem2` AS `RewardItem2`,
+        `a`.`RewardItem3` AS `RewardItem3`,
+        `a`.`RewardItem4` AS `RewardItem4`,
+        `a`.`RewardAmount1` AS `RewItemCount1`,
+        `a`.`RewardAmount2` AS `RewItemCount2`,
+        `a`.`RewardAmount3` AS `RewItemCount3`,
+        `a`.`RewardAmount4` AS `RewItemCount4`,
+        `a`.`RewardFactionID1` AS `RewRepFaction1`,
+        `a`.`RewardFactionID2` AS `RewRepFaction2`,
+        `a`.`RewardFactionID3` AS `RewRepFaction3`,
+        `a`.`RewardFactionID4` AS `RewRepFaction4`,
+        `a`.`RewardFactionID5` AS `RewRepFaction5`,
+        `a`.`RewardFactionOverride1` AS `RewRepValueId1`,
+        `a`.`RewardFactionOverride2` AS `RewRepValueId2`,
+        `a`.`RewardFactionOverride3` AS `RewRepValueId3`,
+        `a`.`RewardFactionOverride4` AS `RewRepValueId4`,
+        `a`.`RewardFactionOverride5` AS `RewRepValueId5`,
+        `a`.`RewardFactionValue1` AS `RewRepValue1`,
+        `a`.`RewardFactionValue2` AS `RewRepValue2`,
+        `a`.`RewardFactionValue3` AS `RewRepValue3`,
+        `a`.`RewardFactionValue4` AS `RewRepValue4`,
+        `a`.`RewardFactionValue5` AS `RewRepValue5`,
+        `a`.`RewardMoney` AS `RewOrReqMoney`,
         %s
         FROM `quest_template` AS `a`
         %s
         WHERE
-        `a`.`RewChoiceItemId1` = %d
+        `a`.`RewardChoiceItemID1` = %d
         OR
-        `a`.`RewChoiceItemId2` = %d
+        `a`.`RewardChoiceItemID2` = %d
         OR
-        `a`.`RewChoiceItemId3` = %d
+        `a`.`RewardChoiceItemID3` = %d
         OR
-        `a`.`RewChoiceItemId4` = %d
+        `a`.`RewardChoiceItemID4` = %d
         OR
-        `a`.`RewChoiceItemId5` = %d
+        `a`.`RewardChoiceItemID5` = %d
         OR
-        `a`.`RewChoiceItemId6` = %d
+        `a`.`RewardChoiceItemID6` = %d
         OR
-        `a`.`RewItemId1` = %d
+        `a`.`RewardItem1` = %d
         OR
-        `a`.`RewItemId2` = %d
+        `a`.`RewardItem2` = %d
         OR
-        `a`.`RewItemId3` = %d
+        `a`.`RewardItem3` = %d
         OR
-        `a`.`RewItemId4` = %d
+        `a`.`RewardItem4` = %d
         ",
-        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`b`.`Title_loc%d` AS `Title_loc`', WoW_Locale::GetLocaleID()) : 'NULL',
-        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `locales_quest` AS `b` ON `b`.`entry` = `a`.`entry`') : null,
+        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`b`.`Title` AS `Title_loc`', WoW_Locale::GetLocaleID()) : 'NULL',
+        WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `quest_template_locale` AS `b` ON `b`.`ID` = `a`.`ID` AND `b`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'') : null,
         self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry,
         self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry, self::$m_item->entry);
         if(!$quest_reward) {
@@ -1183,8 +1184,8 @@ Class WoW_Items extends WoW_Abstract {
             LEFT JOIN `DBPREFIX_icons` AS `b` ON `b`.`displayid` = `a`.`displayid`
             %s
             WHERE `a`.`entry` IN (%s)",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`name_loc%d` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `locales_item` AS `c` ON `c`.`entry` = `a`.`entry`') : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`c`.`Name` AS `name_loc`', WoW_Locale::GetLocaleID()) : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('LEFT JOIN `item_template_locale` AS `c` ON `c`.`ID` = `a`.`entry` AND `c`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'') : null,
             $items
             );
             $quest['reward_items'] = $reward_items;
@@ -1248,8 +1249,8 @@ Class WoW_Items extends WoW_Abstract {
         `a`.*,
         `b`.`name`,
         `b`.`subname`,
-        `b`.`faction_A`,
-        `b`.`faction_H`,
+        `b`.`faction` AS `faction_A`,
+        `b`.`faction` AS `faction_H`,
         `b`.`minlevel`,
         `b`.`maxlevel`,
         `b`.`rank`,
@@ -1266,8 +1267,8 @@ Class WoW_Items extends WoW_Abstract {
         %s
         WHERE `a`.`item` = %d
         LIMIT 200",
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`e`.`name_loc%d` AS `name_loc`, `e`.`subname_loc%d` AS `subname_loc`', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
-            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `locales_creature` AS `e` ON `e`.`entry` = `a`.`entry`' : null,
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? sprintf('`e`.`Name` AS `name_loc`, `e`.`Title` AS `subname_loc`', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : 'NULL',
+            WoW_Locale::GetLocaleID() != LOCALE_EN ? 'LEFT JOIN `creature_template_locale` AS `e` ON `e`.`entry` = `a`.`entry` AND `e`.`locale` = \'' . WoW_Locale::GetAzerothCoreLocale() . '\'' : null,
             self::$m_item->entry
         );
         if(!$vendors_source) {

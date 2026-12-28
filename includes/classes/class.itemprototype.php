@@ -190,9 +190,9 @@ Class WoW_ItemPrototype {
         `d`.`patch`
         FROM `item_template` AS `a`
         LEFT JOIN `DBPREFIX_icons` AS `b` ON `b`.`displayid` = `a`.`displayid`
-        LEFT JOIN `locales_item` AS `c` ON `c`.`entry` = `a`.`entry`
+        LEFT JOIN `item_template_locale` AS `c` ON `c`.`ID` = `a`.`entry` AND `c`.`locale` = '%s'
         LEFT JOIN `DBPREFIX_item_version` AS `d` ON `d`.`entry` = `a`.`entry`
-        WHERE `a`.`entry` = %d LIMIT 1", WoW_Locale::GetLocaleID() > 0 ? sprintf('`c`.`name_loc%d` AS `name_loc`, `c`.`description_loc%d` AS `desc_loc`,', WoW_Locale::GetLocaleID(), WoW_Locale::GetLocaleID()) : null,  $item_entry);
+        WHERE `a`.`entry` = %d LIMIT 1", WoW_Locale::GetLocaleID() > 0 ? '`c`.`Name` AS `name_loc`, `c`.`Description` AS `desc_loc`,' : null, WoW_Locale::GetAzerothCoreLocale(), $item_entry);
         if(!$item_row) {
             WoW_Log::WriteError('%s : item #%d (GUID: %d) was not found in `item_template` table.', __METHOD__, $item_entry, $itemGuid);
             return false;

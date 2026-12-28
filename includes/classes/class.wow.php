@@ -695,7 +695,8 @@ Class WoW {
             ),
             array(
                 'page' => 'quest',
-                'table' => 'creature_template'
+                'table' => 'quest_template',
+                'entry' => 'ID'
             ),
             /*
             array(

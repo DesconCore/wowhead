@@ -171,7 +171,7 @@ Class WoW_Utils {
      * @return   array
      **/
     public function GetRating($level) {
-        return DB::WoW()->selectRow("SELECT * FROM `DBPREFIX_rating` WHERE `level`=%d", $level);
+        return DB::World()->selectRow("SELECT * FROM `DBPREFIX_rating` WHERE `level`=%d", $level);
     }
     
     /**
@@ -583,7 +583,7 @@ Class WoW_Utils {
             $kc_entry = 0;
         }
         $entries = array($data['id'], $kc_entry);
-        return DB::WoW()->selectCell("SELECT 1 FROM `DBPREFIX_instance_data` WHERE `id` IN (%s) OR `name_id` IN (%s) OR `lootid_1` IN (%s) OR `lootid_2` IN (%s) OR `lootid_3` IN (%s) OR `lootid_4` IN (%s)", $entries, $entries, $entries, $entries, $entries, $entries);
+        return DB::World()->selectCell("SELECT 1 FROM `DBPREFIX_instance_data` WHERE `id` IN (%s) OR `name_id` IN (%s) OR `lootid_1` IN (%s) OR `lootid_2` IN (%s) OR `lootid_3` IN (%s) OR `lootid_4` IN (%s)", $entries, $entries, $entries, $entries, $entries, $entries);
     }
     
     public function GetBossName(&$data) {
@@ -597,7 +597,7 @@ Class WoW_Utils {
             $kc_entry = 0;
         }
         $entries = array($data['id'], $kc_entry);
-        return DB::WoW()->selectCell("SELECT `name_%s` FROM `DBPREFIX_instance_data` WHERE `id` IN (%s) OR `name_id` IN (%s) OR `lootid_1` IN (%s) OR `lootid_2` IN (%s) OR `lootid_3` IN (%s) OR `lootid_4` IN (%s) LIMIT 1", WoW_Locale::GetLocale(), $entries, $entries, $entries, $entries, $entries, $entries);
+        return DB::World()->selectCell("SELECT `name_%s` FROM `DBPREFIX_instance_data` WHERE `id` IN (%s) OR `name_id` IN (%s) OR `lootid_1` IN (%s) OR `lootid_2` IN (%s) OR `lootid_3` IN (%s) OR `lootid_4` IN (%s) LIMIT 1", WoW_Locale::GetLocale(), $entries, $entries, $entries, $entries, $entries, $entries);
     }
     
     public function GenerateLootPercent($boss_id, $db_table, $item_id) {
@@ -612,7 +612,7 @@ Class WoW_Utils {
         if(!isset($allowed_tables[$db_table])) {
             return 0;
         }
-        $lootTable = DB::WoW()->select("SELECT `ChanceOrQuestChance`, `groupid`, `mincountOrRef`, `item` FROM `%s` WHERE `entry`=%d", $db_table, $boss_id);
+        $lootTable = DB::World()->select("SELECT `Chance` AS `ChanceOrQuestChance`, `GroupId` AS `groupid`, `MinCount` AS `mincountOrRef`, `Item` AS `item` FROM `%s` WHERE `Entry`=%d", $db_table, $boss_id);
         if(!$lootTable) {
             return 0;
         }

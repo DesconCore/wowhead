@@ -125,7 +125,7 @@ Class WoW_Achievements extends WoW_Abstract {
         // Check titleReward
         if($ach['titleReward'] != null) {
             // Check rewards (item or title)
-            $rewards = DB::World()->selectRow("SELECT * FROM achievement_reward WHERE entry = %d", $ach['id']);
+            $rewards = DB::World()->selectRow("SELECT `TitleA` AS `title_A`, `TitleH` AS `title_H`, `ItemID` AS `item` FROM achievement_reward WHERE ID = %d", $ach['id']);
             if(is_array($rewards)) {
                 // Item?
                 $ach['titleReward'] = array();
@@ -212,7 +212,7 @@ Class WoW_Achievements extends WoW_Abstract {
             b.parentCategory,
             c.icon
             FROM DBPREFIX_achievement AS a
-            LEFT JOIN DBPREFIX_achievement_category AS b ON b.id = a.categoryId,
+            LEFT JOIN DBPREFIX_achievement_category AS b ON b.id = a.categoryId
             LEFT JOIN DBPREFIX_spell_icon AS c ON c.id = a.iconID
             WHERE a.id IN (%s)", WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), $id);
         }
@@ -229,7 +229,7 @@ Class WoW_Achievements extends WoW_Abstract {
             b.parentCategory,
             c.icon
             FROM DBPREFIX_achievement AS a
-            LEFT JOIN DBPREFIX_achievement_category AS b ON b.id = a.categoryId,
+            LEFT JOIN DBPREFIX_achievement_category AS b ON b.id = a.categoryId
             LEFT JOIN DBPREFIX_spell_icon AS c ON c.id = a.iconID
             WHERE a.id = %d", WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), WoW_Locale::GetLocale(), $id);
         }
