@@ -387,3 +387,31 @@ folder keeping your config files, Ctrl+F5 and open The Lich King
 or Sindragosa - the infobox should read "Screenshots (1)" with
 the picture, clicking it opens the viewer, and the Related tab
 "Screenshots" shows the same image.
+
+## 17. Spell page like the official site
+
+The spell page used to be a bare table (Rank / Level / School /
+Spell ID), which looked broken for internal spells - for example
+80864 showed an empty rank, level 0 and school "-". It now
+follows the official layout: Quick Facts infobox (spell ID, icon,
+school, level and rank when they exist), the spell tooltip box
+with icon, cost, cast time, cooldown and description, a Spell
+Details table (cost, cast time, cooldown, GCD, school, mechanic,
+dispel type and effects) and Related sections (other ranks,
+items with this spell, NPCs casting it, trainers teaching it and
+quests rewarding it) - each shown only when it has rows.
+
+`wowhead_spell` is a trimmed Spell.dbc dump whose exact column
+set varies between imports, so the page reads the whole row and
+picks fields by name; a missing column hides that detail line
+instead of erroring. School mask 0 (internal/cooldown spells)
+reads as Physical, like the official page. The spells list also
+shows "-" instead of an empty rank or level 0.
+
+Test after updating: download the GitHub ZIP over the `wowhead`
+folder keeping your config files, Ctrl+F5 and open spell 80864 -
+Quick Facts and Spell Details should show Cost None, Cooldown
+15 seconds (when the dump carries RecoveryTime), School
+Physical and Effect #1 Dummy, with no empty rank or level 0.
+Then open a normal spell such as Frostbolt and check the
+tooltip box, description and Other ranks.

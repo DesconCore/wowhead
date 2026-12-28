@@ -89,6 +89,9 @@ Class WoW_Database extends WoW_Abstract {
                     $schoolNames[] = $school;
                 }
             }
+            if(!$schoolNames) {
+                $schoolNames = array('Physical');
+            }
             $tooltip = '<table><tr><td><b class="q">'
                 . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . '</b>';
             if(!empty($spell['rank'])) {
@@ -647,31 +650,251 @@ Class WoW_Database extends WoW_Abstract {
             $rows[] = array(
                 self::Cell($spell['name'] ? $spell['name'] : $spell['name_en'],
                     self::Link('spell', $spell['id']), $spell['icon']),
-                self::Cell($spell['rank']),
-                self::Cell($spell['level']),
+                self::Cell($spell['rank'] ? $spell['rank'] : '-'),
+                self::Cell($spell['level'] > 0 ? $spell['level'] : '-'),
             );
         }
         self::ListPage('Spells', count($rows) . ' spells shown (first 300 by level). Use search to find a specific spell.',
             array('Name', 'Rank', 'Level'), $rows);
     }
 
+    // wowhead_spell is a trimmed Spell.dbc dump and its exact column
+    // set varies between imports, so the spell page reads the whole
+    // row and picks fields by name (case-insensitive, several known
+    // aliases). A missing column simply hides that detail line
+    // instead of breaking the query with an unknown-column error.
+    private static function SpellField($spell, $names) {
+        foreach($names as $name) {
+            foreach($spell as $key => $value) {
+                if(strcasecmp($key, $name) === 0 && $value !== null && $value !== '') {
+                    return $value;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static function SpellSeconds($ms) {
+        if($ms === null || $ms === '' || $ms < 0) {
+            return null;
+        }
+        if($ms == 0) {
+            return '0 seconds';
+        }
+        $sec = $ms / 1000;
+        $text = ($sec == floor($sec)) ? (string) (int) $sec
+            : rtrim(rtrim(number_format($sec, 2, '.', ''), '0'), '.');
+        return $text . ($sec == 1 ? ' second' : ' seconds');
+    }
+
+    private static function SpellSchools($spell) {
+        $mask = self::SpellField($spell, array('SchoolMask', 'schoolMask', 'School', 'school'));
+        $schools = array(1 => 'Physical', 2 => 'Holy', 4 => 'Fire', 8 => 'Nature',
+            16 => 'Frost', 32 => 'Shadow', 64 => 'Arcane');
+        $names = array();
+        foreach($schools as $bit => $name) {
+            if($mask & $bit) {
+                $names[] = $name;
+            }
+        }
+        // Mask 0 is how internal/cooldown spells are stored; the
+        // official page still calls them Physical.
+        return $names ? $names : array('Physical');
+    }
+
+    private static function SpellDescription($spell) {
+        $locale = self::Locale();
+        $text = self::SpellField($spell, array(
+            'Description_' . $locale, 'Description_en', 'Description_1', 'Description',
+            'ToolTip_' . $locale, 'ToolTip_en', 'ToolTip_1', 'ToolTip',
+            'Tooltip_' . $locale, 'Tooltip_en', 'Tooltip'));
+        if($text === null) {
+            return null;
+        }
+        // Substitute the common $sN/$mN value codes from effect base
+        // points when present, drop the rest instead of printing raw
+        // codes like the old page would have.
+        for($i = 1; $i <= 3; $i++) {
+            $base = self::SpellField($spell, array(
+                'EffectBasePoints_' . $i, 'EffectBasePoints' . $i, 'effectBasePoints_' . $i));
+            $value = $base === null ? '' : (string) abs((int) $base + 1);
+            $text = str_ireplace(array('$s' . $i, '$m' . $i, '$M' . $i), $value, $text);
+            $amp = self::SpellField($spell, array('EffectAmplitude_' . $i, 'EffectAmplitude' . $i));
+            $text = str_ireplace('$t' . $i, $amp === null ? '' : (string) max(1, round($amp / 1000)), $text);
+        }
+        $text = str_replace(array('$b', '$B'), "\n", $text);
+        $text = preg_replace('/\$[a-zA-Z][0-9]*/', '', $text);
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        return trim($text) !== '' ? trim($text) : null;
+    }
+
+    private static function SpellEffectName($effect, $aura) {
+        $effects = array(1 => 'Instakill', 2 => 'School Damage', 3 => 'Dummy',
+            5 => 'Teleport Units', 6 => 'Apply Aura', 7 => 'Environmental Damage',
+            8 => 'Power Drain', 9 => 'Health Leech', 10 => 'Heal', 11 => 'Bind',
+            12 => 'Portal', 16 => 'Quest Complete', 17 => 'Weapon Damage (No School)',
+            18 => 'Resurrect', 19 => 'Add Extra Attacks', 24 => 'Create Item',
+            27 => 'Persistent Area Aura', 28 => 'Summon', 29 => 'Leap',
+            30 => 'Energize', 31 => 'Weapon % Damage', 33 => 'Open Lock',
+            35 => 'Apply Area Aura (Party)', 36 => 'Learn Spell', 38 => 'Dispel',
+            39 => 'Language', 41 => 'Jump', 44 => 'Skill Step', 47 => 'Trade Skill',
+            48 => 'Stealth', 53 => 'Enchant Item', 54 => 'Enchant Item (Temporary)',
+            55 => 'Tame Creature', 56 => 'Summon Pet', 57 => 'Learn Pet Spell',
+            58 => 'Weapon Damage', 59 => 'Create Random Item', 60 => 'Proficiency',
+            62 => 'Power Burn', 63 => 'Threat', 64 => 'Trigger Spell',
+            65 => 'Apply Area Aura (Raid)', 67 => 'Heal Max Health',
+            68 => 'Interrupt Cast', 69 => 'Distract', 71 => 'Pickpocket',
+            73 => 'Untrain Talents', 74 => 'Apply Glyph', 76 => 'Summon Object',
+            77 => 'Script Effect', 78 => 'Attack', 79 => 'Sanctuary',
+            80 => 'Add Combo Points', 82 => 'Bind Sight', 83 => 'Duel',
+            85 => 'Summon Player', 86 => 'Activate Object');
+        if(!isset($effects[$effect])) {
+            return 'Effect #' . $effect;
+        }
+        if($effect == 6 && $aura) {
+            $auras = array(2 => 'Mod Possess', 3 => 'Periodic Damage', 4 => 'Dummy',
+                5 => 'Mod Confuse', 6 => 'Mod Charm', 7 => 'Mod Fear',
+                8 => 'Periodic Heal', 9 => 'Mod Attack Speed', 12 => 'Mod Stun',
+                13 => 'Mod Damage Done', 14 => 'Mod Damage Taken', 15 => 'Damage Shield',
+                16 => 'Mod Stealth', 18 => 'Mod Invisibility', 21 => 'Mod Power Regen',
+                22 => 'Mod Resistance', 23 => 'Periodic Trigger Spell',
+                24 => 'Periodic Energize', 26 => 'Mod Root', 27 => 'Mod Silence',
+                29 => 'Mod Stat', 31 => 'Mod Increase Speed',
+                32 => 'Mod Increase Mounted Speed', 33 => 'Mod Decrease Speed',
+                36 => 'Mod Shapeshift', 37 => 'Effect Immunity', 39 => 'School Immunity',
+                40 => 'Damage Immunity', 42 => 'Proc Trigger Spell',
+                44 => 'Track Creatures', 45 => 'Track Resources', 49 => 'Mod Dodge',
+                51 => 'Mod Block Chance', 56 => 'Transform', 59 => 'Mod Damage Done (Creature)',
+                77 => 'Mechanic Immunity', 79 => 'Mod Damage % Taken',
+                80 => 'Mod Health Regen %', 85 => 'Mod Power Regen %',
+                87 => 'Mod Damage % Taken (School)', 91 => 'Mod Healing Done',
+                99 => 'Mod Attack Power', 101 => 'Mod Resistance %',
+                107 => 'Add Flat Modifier', 108 => 'Add % Modifier',
+                109 => 'Proc Trigger Spell With Value', 118 => 'Mod Healing % Done',
+                123 => 'Mod Target Resistance', 124 => 'Mod Ranged Attack Power',
+                135 => 'Mod Healing Taken', 137 => 'Mod Total Stat %',
+                142 => 'Mod Base Resistance %', 143 => 'Mod Resistance Exclusive',
+                168 => 'Mod Damage Done % (Creature)', 182 => 'Mod Resistance of Stat %',
+                189 => 'Mod Rating', 226 => 'Periodic Dummy', 231 => 'Proc Trigger Spell With Value',
+                234 => 'Mechanic Duration Mod', 237 => 'Mod Spell Damage of Attack Power',
+                238 => 'Mod Spell Healing of Attack Power', 239 => 'Mod Scale 2',
+                240 => 'Mod Expertise', 242 => 'Spell Trigger Damage',
+                246 => 'Mod AOE Damage Avoidance', 269 => 'Mod Ignore Target Resist',
+                271 => 'Mod Damage From Caster', 272 => 'Ignore Spell Reflect',
+                274 => 'Mod Block Value %', 283 => 'Mod Healing Received',
+                291 => 'Mod XP %', 310 => 'Mod Creature AOE Damage Avoidance',
+                315 => 'Absorb Damage');
+            return 'Apply Aura: ' . (isset($auras[$aura]) ? $auras[$aura] : 'Aura #' . $aura);
+        }
+        return $effects[$effect];
+    }
+
     private static function Spell($id) {
         $spell = DB::World()->selectRow(
-            "SELECT `a`.`id`, `a`.`SpellName_%s` AS `name`, `a`.`SpellName_en` AS `name_en`,
-                    `a`.`Rank_1` AS `rank`, `a`.`spellLevel` AS `level`, `a`.`SchoolMask`, `b`.`icon`
+            "SELECT `a`.*, `b`.`icon` AS `icon_name`
              FROM `DBPREFIX_spell` AS `a`
              LEFT JOIN `DBPREFIX_spell_icon` AS `b` ON `b`.`id` = `a`.`SpellIconID`
-             WHERE `a`.`id` = %d", self::Locale(), $id);
+             WHERE `a`.`id` = %d", $id);
         if(!$spell) {
             self::NotFound('Spell #' . $id);
             return;
         }
-        $schools = array(1 => 'Physical', 2 => 'Holy', 4 => 'Fire', 8 => 'Nature',
-            16 => 'Frost', 32 => 'Shadow', 64 => 'Arcane');
-        $schoolNames = array();
-        foreach($schools as $bit => $name) {
-            if($spell['SchoolMask'] & $bit) {
-                $schoolNames[] = $name;
+        $locale = self::Locale();
+        $name = self::SpellField($spell, array('SpellName_' . $locale, 'SpellName_en', 'name'));
+        $rank = self::SpellField($spell, array('Rank_1', 'Rank_' . $locale, 'Rank_en', 'Rank'));
+        $level = (int) self::SpellField($spell, array('spellLevel', 'SpellLevel', 'level'));
+        $schools = self::SpellSchools($spell);
+        $description = self::SpellDescription($spell);
+
+        // Tooltip lines, official style: cost / range, cast / cooldown.
+        $powerTypes = array(0 => 'Mana', 1 => 'Rage', 2 => 'Focus', 3 => 'Energy',
+            4 => 'Happiness', 5 => 'Runes', 6 => 'Runic Power');
+        $powerType = self::SpellField($spell, array('powerType', 'PowerType'));
+        $cost = self::SpellField($spell, array('manaCost', 'ManaCost', 'powerCost'));
+        $costPct = self::SpellField($spell, array('manaCostPct', 'ManaCostPct'));
+        $costText = 'None';
+        if($costPct) {
+            $costText = $costPct . '% of base ' . (isset($powerTypes[$powerType]) ? strtolower($powerTypes[$powerType]) : 'mana');
+        } elseif($cost) {
+            $costText = $cost . ' ' . (isset($powerTypes[$powerType]) ? $powerTypes[$powerType] : 'Mana');
+        }
+        $recovery = self::SpellField($spell, array('RecoveryTime', 'recoveryTime'));
+        $categoryRecovery = self::SpellField($spell, array('CategoryRecoveryTime', 'categoryRecoveryTime'));
+        $cooldownMs = max((int) $recovery, (int) $categoryRecovery);
+        $gcd = self::SpellField($spell, array('StartRecoveryTime', 'startRecoveryTime'));
+        $castMs = self::SpellField($spell, array('CastingTime', 'castingTime', 'CastTime'));
+        $castText = $castMs === null ? null
+            : ($castMs == 0 ? 'Instant' : self::SpellSeconds($castMs) . ' cast');
+
+        $details = array();
+        $details[] = array('Cost', $costText);
+        if($castText !== null) {
+            $details[] = array('Cast time', $castText);
+        }
+        $details[] = array('Cooldown', $cooldownMs > 0 ? self::SpellSeconds($cooldownMs) : 'n/a');
+        if($gcd !== null) {
+            $details[] = array('GCD', self::SpellSeconds($gcd));
+        }
+        $details[] = array('School', implode(', ', $schools));
+        $mechanic = self::SpellField($spell, array('Mechanic', 'mechanic'));
+        $mechanics = array(1 => 'Charm', 2 => 'Disoriented', 3 => 'Disarmed', 4 => 'Distracted',
+            5 => 'Fleeing', 6 => 'Gripped', 7 => 'Rooted', 8 => 'Slowed', 9 => 'Silenced',
+            10 => 'Asleep', 11 => 'Snared', 12 => 'Stunned', 13 => 'Frozen', 14 => 'Incapacitated',
+            15 => 'Bleeding', 16 => 'Healing', 17 => 'Polymorphed', 18 => 'Banished',
+            19 => 'Shielded', 20 => 'Shackled', 21 => 'Mounted', 22 => 'Infected',
+            23 => 'Turned', 24 => 'Horrified', 25 => 'Invulnerable', 26 => 'Interrupted',
+            27 => 'Dazed', 28 => 'Discovery', 29 => 'Immune Shield', 30 => 'Sapped',
+            31 => 'Enraged');
+        $details[] = array('Mechanic', isset($mechanics[$mechanic]) ? $mechanics[$mechanic] : 'n/a');
+        $dispel = self::SpellField($spell, array('DispelType', 'Dispel', 'dispelType'));
+        $dispels = array(1 => 'Magic', 2 => 'Curse', 3 => 'Disease', 4 => 'Poison',
+            5 => 'Stealth', 6 => 'Invisibility', 7 => 'All', 8 => 'Special', 9 => 'Enrage');
+        $details[] = array('Dispel type', isset($dispels[$dispel]) ? $dispels[$dispel] : 'n/a');
+        for($i = 1; $i <= 3; $i++) {
+            $effect = self::SpellField($spell, array('Effect_' . $i, 'Effect' . $i, 'effect_' . $i));
+            if(!$effect) {
+                continue;
+            }
+            $aura = self::SpellField($spell, array('EffectApplyAuraName_' . $i, 'EffectApplyAuraName' . $i));
+            $base = self::SpellField($spell, array('EffectBasePoints_' . $i, 'EffectBasePoints' . $i));
+            $text = self::SpellEffectName((int) $effect, (int) $aura);
+            if($base !== null && $base != 0 && $base != -1) {
+                $text .= ' (Value: ' . ((int) $base + 1) . ')';
+            }
+            $trigger = self::SpellField($spell, array('EffectTriggerSpell_' . $i, 'EffectTriggerSpell' . $i));
+            if($trigger) {
+                $text .= ' - triggers spell #' . (int) $trigger;
+            }
+            $details[] = array('Effect #' . $i, $text);
+        }
+        if($rank) {
+            $details[] = array('Rank', $rank);
+        }
+        if($level > 0) {
+            $details[] = array('Level', $level);
+        }
+        $details[] = array('Spell ID', $id);
+
+        // Related: other ranks, items, trainers, NPCs casting it, quests.
+        $related = array();
+        if($name) {
+            $ranks = self::Rows(DB::World()->select(
+                "SELECT `a`.`id`, `a`.`Rank_1` AS `rank`, `a`.`spellLevel` AS `level`, `b`.`icon`
+                 FROM `DBPREFIX_spell` AS `a`
+                 LEFT JOIN `DBPREFIX_spell_icon` AS `b` ON `b`.`id` = `a`.`SpellIconID`
+                 WHERE `a`.`SpellName_en` = '%s' AND `a`.`id` <> %d
+                 ORDER BY `a`.`spellLevel` ASC, `a`.`id` ASC LIMIT 50",
+                self::SpellField($spell, array('SpellName_en', 'name')), $id));
+            $rows = array();
+            foreach($ranks as $row) {
+                $rows[] = array(
+                    self::Cell($name, self::Link('spell', $row['id']), $row['icon']),
+                    self::Cell($row['rank'] ? $row['rank'] : '-'),
+                    self::Cell($row['level'] > 0 ? $row['level'] : '-'),
+                );
+            }
+            if($rows) {
+                $related[] = array('title' => 'Other ranks', 'columns' => array('Name', 'Rank', 'Level'), 'rows' => $rows);
             }
         }
         $items = self::Rows(DB::World()->select(
@@ -685,12 +908,75 @@ Class WoW_Database extends WoW_Abstract {
         foreach($items as $item) {
             $rows[] = array(self::Cell($item['name'], self::Link('item', $item['entry']), $item['icon'], $item['Quality']));
         }
-        self::DetailPage($spell['name'] ? $spell['name'] : $spell['name_en'], array(
-            array('Rank', $spell['rank']),
-            array('Level', $spell['level']),
-            array('School', $schoolNames ? implode(', ', $schoolNames) : '-'),
-            array('Spell ID', $id),
-        ), 'Items with this spell', array('Name'), $rows);
+        if($rows) {
+            $related[] = array('title' => 'Items with this spell', 'columns' => array('Name'), 'rows' => $rows);
+        }
+        $npcs = self::Rows(DB::World()->select(
+            "SELECT DISTINCT `c`.`entry`, `c`.`name`, `c`.`minlevel`, `c`.`maxlevel`
+             FROM `creature_template_spell` AS `s`
+             JOIN `creature_template` AS `c` ON `c`.`entry` = `s`.`CreatureID`
+             WHERE `s`.`Spell` = %d ORDER BY `c`.`name` ASC LIMIT 50", $id));
+        $rows = array();
+        foreach($npcs as $npc) {
+            $rows[] = array(
+                self::Cell($npc['name'], self::Link('npc', $npc['entry'])),
+                self::Cell($npc['minlevel'] == $npc['maxlevel'] ? $npc['minlevel'] : $npc['minlevel'] . ' - ' . $npc['maxlevel']),
+            );
+        }
+        if($rows) {
+            $related[] = array('title' => 'Cast by NPCs', 'columns' => array('Name', 'Level'), 'rows' => $rows);
+        }
+        // Current AzerothCore: trainer_spell + creature_default_trainer.
+        // Older cores still have npc_trainer, so fall back to it.
+        $trainers = DB::World()->select(
+            "SELECT DISTINCT `c`.`entry`, `c`.`name`
+             FROM `trainer_spell` AS `t`
+             JOIN `creature_default_trainer` AS `d` ON `d`.`TrainerId` = `t`.`TrainerId`
+             JOIN `creature_template` AS `c` ON `c`.`entry` = `d`.`CreatureId`
+             WHERE `t`.`SpellId` = %d ORDER BY `c`.`name` ASC LIMIT 50", $id);
+        if($trainers === false) {
+            $trainers = DB::World()->select(
+                "SELECT DISTINCT `c`.`entry`, `c`.`name`
+                 FROM `npc_trainer` AS `t`
+                 JOIN `creature_template` AS `c` ON `c`.`entry` = `t`.`ID`
+                 WHERE `t`.`SpellID` = %d ORDER BY `c`.`name` ASC LIMIT 50", $id);
+        }
+        $trainers = self::Rows($trainers);
+        $rows = array();
+        foreach($trainers as $npc) {
+            $rows[] = array(self::Cell($npc['name'], self::Link('npc', $npc['entry'])));
+        }
+        if($rows) {
+            $related[] = array('title' => 'Taught by', 'columns' => array('Name'), 'rows' => $rows);
+        }
+        $quests = self::Rows(DB::World()->select(
+            "SELECT `ID`, `LogTitle` FROM `quest_template`
+             WHERE `RewardSpell` = %d ORDER BY `ID` ASC LIMIT 50", $id));
+        $rows = array();
+        foreach($quests as $quest) {
+            $rows[] = array(self::Cell($quest['LogTitle'], self::Link('quest', $quest['ID'])));
+        }
+        if($rows) {
+            $related[] = array('title' => 'Reward from quests', 'columns' => array('Name'), 'rows' => $rows);
+        }
+
+        self::$m_data = array(
+            'title' => $name,
+            'spell_page' => array(
+                'id' => $id,
+                'name' => $name,
+                'rank' => $rank,
+                'level' => $level,
+                'icon' => isset($spell['icon_name']) ? $spell['icon_name'] : null,
+                'school' => implode(', ', $schools),
+                'cost' => $costText,
+                'cast' => $castText,
+                'cooldown' => $cooldownMs > 0 ? self::SpellSeconds($cooldownMs) . ' cooldown' : null,
+                'description' => $description,
+                'details' => $details,
+                'related' => $related,
+            ),
+        );
     }
 
     private static function Titles() {
