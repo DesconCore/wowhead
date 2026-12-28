@@ -288,14 +288,20 @@ Class WoW {
     
     private static function InitClasses() {
         self::AssignTemplatePageIndex(array('classes', 'class'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitCurrencies() {
         self::AssignTemplatePageIndex(array('currencies', 'currency'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitFactions() {
         self::AssignTemplatePageIndex(array('factions', 'faction'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     public static function InitFilters($parsePost = true) {
@@ -423,10 +429,14 @@ Class WoW {
     
     private static function InitPets() {
         self::AssignTemplatePageIndex(array('pets', 'pet'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitItemSets() {
         self::AssignTemplatePageIndex(array('itemsets', 'itemset'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitItems() {
@@ -443,10 +453,14 @@ Class WoW {
     
     private static function InitObjects() {
         self::AssignTemplatePageIndex(array('objects', 'object'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitSkills() {
         self::AssignTemplatePageIndex(array('skills', 'skill'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitQuests() {
@@ -457,22 +471,32 @@ Class WoW {
     
     private static function InitRaces() {
         self::AssignTemplatePageIndex(array('races', 'race'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitSpells() {
         self::AssignTemplatePageIndex(array('spells', 'spell'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitTitles() {
         self::AssignTemplatePageIndex(array('titles', 'title'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitWorldEvents() {
         self::AssignTemplatePageIndex(array('events', 'event'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitZones() {
         self::AssignTemplatePageIndex(array('zones', 'zone'));
+        WoW_Template::SetPageData('activeTab', 0);
+        WoW_Database::InitPage(WoW_Template::GetPageIndex(), self::GetPageAction());
     }
     
     private static function InitTalentCalc() {

@@ -48,9 +48,11 @@ Class WoW_Search extends WoW_Abstract {
     private static function PerformSearch() {
         self::PerformItemsSearch();
         self::PerformNPCsSearch();
+        self::PerformQuestsSearch();
         self::PerformObjectsSearch();
         self::PerformSkillsSearch();
         self::PerformSpellsSearch();
+        self::PerformZonesSearch();
     }
     
     private static function PerformItemsSearch() {
@@ -89,26 +91,46 @@ Class WoW_Search extends WoW_Abstract {
         self::$m_results['items'] = WoW_Items::GetExtendedItemInfo($item_id);
     }
     
+
+    private static function LikePattern() {
+        return '%' . addcslashes(self::$m_query, '%_\\') . '%';
+    }
+
+    private static function SimpleSearch($key, $query) {
+        $rows = DB::World()->select($query, self::LikePattern());
+        self::$m_results[$key] = is_array($rows) ? $rows : array();
+    }
+
     private static function PerformNPCsSearch() {
-        
+        self::SimpleSearch('npcs',
+            "SELECT `entry` AS `id`, `name`, `minlevel`, `maxlevel` FROM `creature_template` WHERE `name` LIKE '%s' ORDER BY `name` ASC LIMIT 50");
     }
     
     private static function PerformObjectsSearch() {
-        
+        self::SimpleSearch('objects',
+            "SELECT `entry` AS `id`, `name`, `type` FROM `gameobject_template` WHERE `name` LIKE '%s' ORDER BY `name` ASC LIMIT 50");
     }
     
     private static function PerformSpellsSearch() {
-        
+        self::SimpleSearch('spells',
+            "SELECT `a`.`id`, `a`.`SpellName_en` AS `name`, `a`.`Rank_1` AS `rank`, `a`.`spellLevel` AS `level`, `b`.`icon` FROM `DBPREFIX_spell` AS `a` LEFT JOIN `DBPREFIX_spell_icon` AS `b` ON `b`.`id` = `a`.`SpellIconID` WHERE `a`.`SpellName_en` LIKE '%s' ORDER BY `a`.`spellLevel` ASC LIMIT 50");
     }
     
     private static function PerformSkillsSearch() {
-        
+        self::SimpleSearch('skills',
+            "SELECT `id`, `name_en` AS `name` FROM `DBPREFIX_skills` WHERE `name_en` LIKE '%s' ORDER BY `name_en` ASC LIMIT 50");
     }
     
     private static function PerformQuestsSearch() {
-        
+        self::SimpleSearch('quests',
+            "SELECT `ID` AS `id`, `LogTitle` AS `name`, `QuestLevel` AS `level` FROM `quest_template` WHERE `LogTitle` LIKE '%s' ORDER BY `QuestLevel` ASC LIMIT 50");
     }
     
+    private static function PerformZonesSearch() {
+        self::SimpleSearch('zones',
+            "SELECT `id`, `name_en` AS `name` FROM `DBPREFIX_areas` WHERE `name_en` LIKE '%s' ORDER BY `name_en` ASC LIMIT 50");
+    }
+
     public static function GetResults($type = null) {
         if(!$type) {
             return self::$m_results;
