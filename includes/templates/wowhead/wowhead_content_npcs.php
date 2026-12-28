@@ -89,7 +89,7 @@ if(is_array($npcs)) {
             $npc['rank'] == 3 ? 1 : 0,
             $npc['rank'],
             $npc['entry'],
-            isset($npc['zoneID']) ? $npc['zoneID'] : 0,
+            (isset($npc['zoneID']) && $npc['zoneID'] > 0) ? $npc['zoneID'] : -1,
             $npc['rank'] == 3 ? 999 : $npc['maxlevel'],
             $npc['rank'] == 3 ? 999 : $npc['minlevel'],
             str_replace('"', '\"', $npc['name']),

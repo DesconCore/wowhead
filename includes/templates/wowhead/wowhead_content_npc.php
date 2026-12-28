@@ -228,7 +228,7 @@ if(is_array($npc['npcs'])) {
         $listView .= sprintf('{"classification":%d,"id":%d,"location":[%d],"maxlevel":%d,"minlevel":%d,"name":"%s","react":[-1,-1],"type":%d,skin:\'\'}',
             $creature['rank'],
             $creature['entry'],
-            $creature['zone_info']['areaID'],
+            (is_array($creature['zone_info']) && $creature['zone_info']['areaID'] > 0) ? $creature['zone_info']['areaID'] : -1,
             $creature['minlevel'],
             $creature['maxlevel'],
             str_replace('"', '\"', $creature['name']),

@@ -1047,7 +1047,7 @@ Class WoW_Items extends WoW_Abstract {
             }
             // Set zone
             $creature['areaName'] = '';
-            $creature['areaID']  = 0;
+            $creature['areaID']  = -1; // -1 renders as "..." in the listview, 0 as "undefined"
             if($zone_info) {
                 $creature['areaName'] = (WoW_Locale::GetLocaleID() != LOCALE_EN && $zone_info['areaName_locale'] != null) ? $zone_info['areaName_locale'] : $zone_info['areaName_original'];
                 $creature['areaID'] = $zone_info['area'];
@@ -1314,7 +1314,7 @@ Class WoW_Items extends WoW_Abstract {
             }
             // Find zone
             $vendor['areaName'] = null;
-            $vendor['areaID'] = 0;
+            $vendor['areaID'] = -1; // -1 renders as "..." in the listview, 0 as "undefined"
             $zone_info = DB::World()->selectRow("
             SELECT
             `a`.`id`,

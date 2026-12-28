@@ -265,3 +265,29 @@ itself. Then use the language menu (top right, and in the footer) to
 switch to Russian and back to English, opening Database > Items,
 Quests and Achievements in both - menus, names and lists should work
 in each, with no blank names.
+
+## 12. NPC location column ("undefined")
+
+The Location column in NPC listviews (Same model as, the NPCs list,
+Sold by / Dropped by on item pages) is rendered from a zone id the
+server sends, looked up in the `g_zones` table in the locale script.
+An unknown id - above all `0` - printed literally as "undefined".
+
+Two things fed it `0`. Difficulty variants of raid bosses (10/25-man,
+heroic) have no spawn of their own in `creature`; only the base entry
+is spawned and the core swaps the template, so their zone lookup found
+nothing (for example the Baltharus the Warborn variants in The Ruby
+Sanctum). `GetNpcAreaInfo()` now falls back to the base entry's spawn,
+or to a spawned difficulty variant, so those NPCs resolve to their
+real zone. And the NPCs list never selected a zone at all; it now
+resolves one from the spawn coordinates, like the other pages.
+
+Whatever still has no known zone (an NPC with no spawn anywhere) is
+sent as `-1`, which the listview renders as "...", and the renderer
+itself now treats any zone id missing from `g_zones` the same way
+instead of printing "undefined".
+
+Test after updating: hard-refresh with Ctrl+F5, open Baltharus the
+Warborn and check the Same model as tab - Location should read
+"The Ruby Sanctum" for every row. Database > NPCs should show real
+zone names (or "..." for unspawned NPCs), never "undefined".

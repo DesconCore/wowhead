@@ -667,7 +667,24 @@ Class WoW_Utils {
     
     public static function GetNpcAreaInfo($entry, $npc_coordinates = null, $game_points = false) {
         if(!$npc_coordinates) {
-            $npc_coordinates = DB::World()->selectRow("SELECT `guid`, `map`, `position_x`, `position_y` FROM `creature` WHERE `id` = %d LIMIT 1", $entry);
+            // Difficulty variants (10/25-man, heroic) have no spawn of
+            // their own in `creature` - the base entry is spawned and the
+            // core swaps the template. Fall back to the base entry's spawn
+            // (or to a spawned difficulty variant) so raid bosses still
+            // resolve to their zone instead of "undefined".
+            $npc_coordinates = DB::World()->selectRow("
+            SELECT `c`.`guid`, `c`.`map`, `c`.`position_x`, `c`.`position_y`
+            FROM `creature` AS `c`
+            WHERE `c`.`id` = %1\$d
+               OR `c`.`id` IN (SELECT `entry` FROM `creature_template`
+                               WHERE `difficulty_entry_1` = %1\$d
+                                  OR `difficulty_entry_2` = %1\$d
+                                  OR `difficulty_entry_3` = %1\$d)
+               OR `c`.`id` IN (SELECT `difficulty_entry_1` FROM `creature_template` WHERE `entry` = %1\$d)
+               OR `c`.`id` IN (SELECT `difficulty_entry_2` FROM `creature_template` WHERE `entry` = %1\$d)
+               OR `c`.`id` IN (SELECT `difficulty_entry_3` FROM `creature_template` WHERE `entry` = %1\$d)
+            ORDER BY (`c`.`id` = %1\$d) DESC
+            LIMIT 1", $entry);
         }
         if(!is_array($npc_coordinates)) {
             WoW_Log::WriteLog('%s : creature #%d was not found in `creature` table!', __METHOD__, $entry);

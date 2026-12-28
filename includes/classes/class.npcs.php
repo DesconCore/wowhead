@@ -92,6 +92,11 @@ Class WoW_NPCs extends WoW_Abstract {
         `a`.`rank`,
         `a`.`family`,
         `a`.`type`,
+        (SELECT `z`.`area` FROM `creature` AS `c`
+         JOIN `DBPREFIX_zones` AS `z` ON `z`.`map` = `c`.`map`
+            AND `z`.`y_min` >= `c`.`position_y` AND `z`.`y_max` <= `c`.`position_y`
+            AND `z`.`x_min` >= `c`.`position_x` AND `z`.`x_max` <= `c`.`position_x`
+         WHERE `c`.`id` = `a`.`entry` LIMIT 1) AS `zoneID`,
         %s
         FROM `creature_template` AS `a`
         %s

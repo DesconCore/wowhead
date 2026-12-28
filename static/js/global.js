@@ -4920,7 +4920,7 @@ Listview.funcBox = {
                 $WH.ae(g, $WH.ct(LANG.comma))
             }
             var e = f.location[d];
-            if (e == -1) {
+            if (e == -1 || g_zones[e] == null) {
                 $WH.ae(g, $WH.ct(LANG.ellipsis))
             } else {
                 var c = $WH.ce("a");
