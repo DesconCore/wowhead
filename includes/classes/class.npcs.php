@@ -164,6 +164,15 @@ Class WoW_NPCs extends WoW_Abstract {
                     unset($npc['subname_loc']);
                 }
             }
+            if(empty($npc['zoneID'])) {
+                // Script-summoned bosses (Archimonde) have no spawn
+                // for the zone subquery; use the known location so
+                // the list shows Hyjal Summit, not the diamond.
+                $known = WoW_Utils::GetKnownNpcLocation($npc['entry']);
+                if(is_array($known)) {
+                    $npc['zoneID'] = $known['areaID'];
+                }
+            }
             $npcs[] = $npc;
         }
         self::$m_npcs = $npcs;

@@ -710,6 +710,45 @@ Class WoW_Utils {
         return array_keys($family);
     }
 
+    /**
+     * Locations for NPCs the spawn/bounds lookup cannot resolve,
+     * keyed by creature entry: zone (area) id, English zone name
+     * and the map pin in percent, like the official site shows.
+     * Only entries verified against the official location belong
+     * here - this is a fallback for script-summoned bosses with
+     * no `creature` spawn (Archimonde in Hyjal Summit), not a
+     * replacement for real spawn data, which always wins above.
+     */
+    public static function GetKnownNpcLocation($entry) {
+        $known = array(
+            // Archimonde, final boss of Hyjal Summit (zone 3606),
+            // pin 66.5, 33.0. Summoned by the instance script, so
+            // AzerothCore has no spawn row for him.
+            17968 => array(
+                'areaID' => 3606,
+                'zoneName' => 'Hyjal Summit',
+                'coords' => array('x' => 66.5, 'y' => 33.0),
+            ),
+        );
+        $entry = (int) $entry;
+        if(!isset($known[$entry])) {
+            return false;
+        }
+        $location = $known[$entry];
+        return array(
+            'entry' => $entry,
+            'guid' => 0,
+            'mapID' => 0,
+            'zoneID' => $location['areaID'],
+            'areaID' => $location['areaID'],
+            'zoneName' => $location['zoneName'],
+            'zoneName_loc' => null,
+            'pos_x' => 0,
+            'pos_y' => 0,
+            'coords' => $location['coords'],
+        );
+    }
+
     public static function GetNpcAreaInfo($entry, $npc_coordinates = null, $game_points = false) {
         if(!$npc_coordinates) {
             // Difficulty variants (10/25-man, heroic) have no spawn of
@@ -733,7 +772,11 @@ Class WoW_Utils {
             // No spawn is a normal state for script-summoned creatures
             // (e.g. the Baltharus clone 39899); the caller renders the
             // unknown-location marker. Not an error, so no log line.
-            return false;
+            // Script-summoned raid bosses are the exception worth a
+            // map: Archimonde (17968) is summoned by the Hyjal script
+            // and has no `creature` row, so his page had no map at
+            // all - just a blank block above Related.
+            return self::GetKnownNpcLocation($entry);
         }
         $area_data = DB::World()->selectRow("
         SELECT
@@ -751,7 +794,10 @@ Class WoW_Utils {
         WHERE `a`.`map` = %d AND `a`.`y_min` >= %d AND `a`.`y_max` <= %d AND `a`.`x_min` >= %d AND `a`.`x_max` <= %d
         LIMIT 1", WoW_Locale::GetLocale(), $npc_coordinates['map'], $npc_coordinates['position_y'], $npc_coordinates['position_y'], $npc_coordinates['position_x'], $npc_coordinates['position_x']);
         if(!is_array($area_data)) {
-            return false;
+            // Spawn exists but the wowhead_zones bounds table has no
+            // row covering it (instance maps are the usual gap):
+            // a known location still beats no map at all.
+            return self::GetKnownNpcLocation($entry);
         }
         return array(
             'entry' => $entry,

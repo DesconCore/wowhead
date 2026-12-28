@@ -343,3 +343,25 @@ Ctrl+F5 and open Baltharus the Warborn. The infobox should read
 "Screenshots (1)" with his picture, and every Same model as row
 should read "The Ruby Sanctum" - no diamond. The new `tmp.dbg`
 should have no "was not found" lines.
+
+## 15. Archimonde map and screenshot
+
+Archimonde (17968) showed no map and no screenshot: he is summoned
+by the Hyjal instance script, so AzerothCore has no `creature`
+spawn row for him and the zone lookup found nothing - the page had
+a blank block above Related and "None yet" in the infobox.
+
+`WoW_Utils::GetKnownNpcLocation()` is the fallback for that class
+of NPC: verified zone and map pin (Hyjal Summit, zone 3606, pin
+66.5, 33.0) used only when the spawn/bounds lookup fails, so real
+spawn data always wins. It also fills the Location column in the
+NPCs list. His screenshot is bundled as base64 text like
+Baltharus (section 14) and served by `screenshot.php?npc=17968`;
+a real `17968.jpg` in `static/uploads/screenshots/npc/` overrides
+it.
+
+Test after updating: download the GitHub ZIP over the `wowhead`
+folder keeping your config files, Ctrl+F5 and open Archimonde.
+The page should read "This NPC can be found in Hyjal Summit" with
+the Hyjal map and pin, and the infobox should read
+"Screenshots (1)" with his picture.
